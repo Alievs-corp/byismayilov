@@ -34,7 +34,7 @@ const groupLabels: Record<string, MessageKey> = {
   gallery: "«İşlərimiz» səhifəsi",
   reviews: "Rəylər",
   blog: "Bloq",
-  booking: "Onlayn qeydiyyat forması",
+  booking: "Onlayn rezervasiya forması",
   locales: "Dil adları",
   pages: "Səhifə məzmunu",
   notFound: "404 səhifəsi",

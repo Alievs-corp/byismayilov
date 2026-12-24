@@ -1,37 +1,31 @@
 import { expect, test, type Locator } from "@playwright/test";
 
-test("the menu button shows only while the header links are collapsed", async ({ page }) => {
-  const menu = page.locator("header button[aria-controls='site-menu']");
+test("the bottom tabs show only while the header links are collapsed", async ({ page }) => {
+  const tabs = page.locator("[data-tab-bar]");
   const links = page.locator("header nav").first();
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/ustalar");
   await expect(links).toBeVisible();
-  await expect(menu).toBeHidden();
+  await expect(tabs).toBeHidden();
 
-  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.setViewportSize({ width: 390, height: 844 });
   await expect(links).toBeHidden();
-  await expect(menu).toBeVisible();
+  await expect(tabs).toBeVisible();
+  await tabs.getByRole("link", { name: "Rezervasiya" }).click();
+  await page.waitForURL("**/qeydiyyat");
+  await expect(tabs.locator("[aria-current='page']")).toHaveText("Rezervasiya");
 });
 
-test("the language menu works on top of the open menu sheet", async ({ page }) => {
+test("a page opened from the home page starts below the header", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/ustalar");
-  await page.locator("header button[aria-controls='site-menu']").click();
-  await expect(page.locator("#site-menu")).toBeVisible();
-
-  await page.getByRole("button", { name: /^Dil:/ }).click();
-  const russian = page.locator("#language-menu a[hreflang='ru']");
-  await expect(russian).toBeVisible();
-  const box = await russian.boundingBox();
-  expect(box).not.toBeNull();
-  const onTop = await page.evaluate(
-    ([x, y]) => document.elementFromPoint(x!, y!)?.closest("a")?.getAttribute("hreflang"),
-    [box!.x + box!.width / 2, box!.y + box!.height / 2],
-  );
-  expect(onTop).toBe("ru");
-  await russian.click();
-  await page.waitForURL("**/ru/ustalar");
+  await page.goto("/");
+  await page.locator("[data-tab-bar]").getByRole("link", { name: "Xidmətlər" }).click();
+  await page.waitForURL("**/xidmetler");
+  const heading = page.locator("main h1:visible");
+  await expect(heading).toBeVisible();
+  const header = await page.locator("header[data-site-header]").boundingBox();
+  await expect.poll(async () => (await heading.boundingBox())!.y).toBeGreaterThan(header!.height);
 });
 
 test("public pages carry breadcrumbs as structured data only", async ({ page }) => {

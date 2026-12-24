@@ -84,8 +84,8 @@ function payload(overrides: Record<string, unknown> = {}) {
     phone: "055 255 54 23",
     serviceIds: [],
     masterId: "",
-    preferredDate: "",
-    timeWindow: "any",
+    preferredDate: bakuDay(1),
+    preferredTime: "14:00",
     locale: "az",
     website: "",
     ...overrides,
@@ -238,7 +238,7 @@ describe("public booking submission", () => {
         serviceIds: [serviceId, serviceId],
         masterId,
         preferredDate: date,
-        timeWindow: "evening",
+        preferredTime: "18:30",
         message: "Salam.\n<b>Uzun saç</b>, boyama da istəyirəm.",
         locale: "ru",
       }),
@@ -254,6 +254,7 @@ describe("public booking submission", () => {
       masterId,
       masterName: `Usta ${run}`,
       preferredDate: date,
+      preferredTime: "18:30",
       timeWindow: "evening",
       locale: "ru",
       status: "new",
@@ -272,7 +273,7 @@ describe("public booking submission", () => {
     ]);
 
     const [mail] = await findMail(`subject:"Leyla ${run}"`);
-    expect(mail?.Subject).toBe(`Yeni qeydiyyat: Leyla ${run} Əliyeva`);
+    expect(mail?.Subject).toBe(`Yeni rezervasiya: Leyla ${run} Əliyeva`);
     const message = (await (await fetch(`${mailpit}/api/v1/message/${mail?.ID}`)).json()) as {
       To: { Address: string }[];
       Text: string;
@@ -283,19 +284,20 @@ describe("public booking submission", () => {
     expect(message.Text).toContain("+994 50 111 22 33");
     expect(message.Text).toContain(`- Saç kəsimi ${run}`);
     expect(message.Text).toContain(`Usta: Usta ${run}`);
-    expect(message.Text).toContain("Vaxt: Axşam");
+    expect(message.Text).toContain("Vaxt: 18:30");
     expect(message.Text).toContain(date.split("-").reverse().join("."));
     expect(message.HTML).toContain("&lt;b&gt;Uzun saç&lt;/b&gt;");
     expect(message.HTML).not.toContain("<b>Uzun");
   });
 
-  it("accepts a booking with only a name and a phone", async () => {
+  it("accepts a booking without a service, master or message", async () => {
     const id = await createBooking({ name: `Minimal ${run}` });
     const [row] = await getDb().select().from(bookingRequests).where(eq(bookingRequests.id, id));
     expect(row).toMatchObject({
       masterId: null,
-      preferredDate: null,
-      timeWindow: "any",
+      preferredDate: bakuDay(1),
+      preferredTime: "14:00",
+      timeWindow: "afternoon",
       message: null,
     });
   });
@@ -319,7 +321,7 @@ describe("public booking submission", () => {
         phone: "+7 912 123 45 67",
         name: "A",
         preferredDate: bakuDay(-2),
-        timeWindow: "night",
+        preferredTime: "25:00",
         serviceIds: ["not-an-id"],
       }),
     );
@@ -329,8 +331,8 @@ describe("public booking submission", () => {
       "name",
       "phone",
       "preferredDate",
+      "preferredTime",
       "serviceIds.0",
-      "timeWindow",
     ]);
     expect(body.fields.phone).toContain("+994");
   });
@@ -565,7 +567,7 @@ describe("booking inbox", () => {
       serviceIds: [serviceId],
       masterId,
       preferredDate: date,
-      timeWindow: "morning",
+      preferredTime: "09:30",
     });
 
     const search = encodeURIComponent(`Export ${run}`);
@@ -587,7 +589,7 @@ describe("booking inbox", () => {
     const body = lines.slice(1).join("\r\n");
     expect(body).toContain(`"'=HYPERLINK(""https://evil.test"") Export ${run}"`);
     expect(body).toContain(`"'+994552555423"`);
-    expect(body).toContain(`"Saç kəsimi ${run}";"Usta ${run}";"${date}";"Səhər"`);
+    expect(body).toContain(`"Saç kəsimi ${run}";"Usta ${run}";"${date}";"09:30"`);
     expect(body).toContain('"Dedi: ""iki xidmət""; sonra\nzəng edin"');
     expect(body).toContain('"Yeni";"Azərbaycanca"');
     expect(lines.length).toBe(2);

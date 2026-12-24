@@ -175,7 +175,7 @@ export function MasterDialog({
         <DialogHeader>
           <DialogTitle>{member ? t("Ustanı redaktə et") : t("Yeni usta")}</DialogTitle>
           <DialogDescription>
-            {t("Usta «Ustalar» səhifəsində və qeydiyyat formasında göstərilir.")}
+            {t("Usta «Ustalar» səhifəsində və rezervasiya formasında göstərilir.")}
           </DialogDescription>
         </DialogHeader>
         <form id="master-form" onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
@@ -288,7 +288,7 @@ export function MasterDialog({
             control={form.control}
             name="serviceIds"
             label={t("Etdiyi xidmətlər")}
-            description={t("Qeydiyyat formasında bu xidmətlər üçün usta kimi təklif olunur.")}
+            description={t("Rezervasiya formasında bu xidmətlər üçün usta kimi təklif olunur.")}
             render={({ field, id, invalid, describedBy }) => (
               <ServiceChecklist
                 id={id}

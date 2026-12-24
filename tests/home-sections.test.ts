@@ -186,7 +186,7 @@ describe("home sections API", () => {
       await put(
         input({
           sections: [
-            { key: "booking", visible: true, title: { az: " Qeydiyyat ", ru: "", en: "" } },
+            { key: "booking", visible: true, title: { az: " Rezervasiya ", ru: "", en: "" } },
             { key: "reviews", visible: false, title: null },
             { key: "services", visible: true, title: { az: "", ru: "Услуги", en: "" } },
             { key: "masters", visible: false, title: null },
@@ -198,7 +198,7 @@ describe("home sections API", () => {
       ),
     );
     expect(body.sections).toEqual([
-      { key: "booking", visible: true, title: { az: "Qeydiyyat", ru: null, en: null } },
+      { key: "booking", visible: true, title: { az: "Rezervasiya", ru: null, en: null } },
       { key: "reviews", visible: false, title: null },
       { key: "services", visible: true, title: { az: "", ru: "Услуги", en: null } },
       { key: "masters", visible: false, title: null },
@@ -210,7 +210,7 @@ describe("home sections API", () => {
     expect(revalidateTag).toHaveBeenCalledWith("catalog", { expire: 0 });
 
     expect(await getHomeSections("az")).toEqual([
-      { key: "booking", visible: true, title: "Qeydiyyat" },
+      { key: "booking", visible: true, title: "Rezervasiya" },
       { key: "reviews", visible: false, title: null },
       { key: "services", visible: true, title: null },
       { key: "masters", visible: false, title: null },

@@ -78,8 +78,8 @@ export const ru = {
   "Xəritədən, məsələn 49.867092.": "С карты, например 49.867092.",
   "«MMC» yazılmadan. Saytın aşağı hissəsində © ilə göstərilir.":
     "Без «MMC». Показывается внизу сайта со знаком ©.",
-  "Qeydiyyat bildirişləri": "Уведомления о записях",
-  "Saytdan gələn hər onlayn qeydiyyat bu ünvana göndərilir. Boş qalsa, server tənzimləməsindəki ünvan istifadə olunur.":
+  "Rezervasiya bildirişləri": "Уведомления о записях",
+  "Saytdan gələn hər onlayn rezervasiya bu ünvana göndərilir. Boş qalsa, server tənzimləməsindəki ünvan istifadə olunur.":
     "Каждая онлайн-запись с сайта отправляется на этот адрес. Если пусто, используется адрес из настроек сервера.",
   "Adı «MMC» olmadan yazın.": "Укажите название без «MMC».",
   "Saytdakı ünvanı «/» ilə (məsələn /xidmetler) və ya tam linki https:// ilə yazın.":
@@ -168,8 +168,8 @@ export const en: Record<keyof typeof ru, string> = {
   "Xəritədən, məsələn 49.867092.": "From the map, for example 49.867092.",
   "«MMC» yazılmadan. Saytın aşağı hissəsində © ilə göstərilir.":
     "Without “MMC”. Shown at the bottom of the site with ©.",
-  "Qeydiyyat bildirişləri": "Booking notifications",
-  "Saytdan gələn hər onlayn qeydiyyat bu ünvana göndərilir. Boş qalsa, server tənzimləməsindəki ünvan istifadə olunur.":
+  "Rezervasiya bildirişləri": "Booking notifications",
+  "Saytdan gələn hər onlayn rezervasiya bu ünvana göndərilir. Boş qalsa, server tənzimləməsindəki ünvan istifadə olunur.":
     "Every online booking from the site is sent to this address. Left empty, the address from the server configuration is used.",
   "Adı «MMC» olmadan yazın.": "Write the name without “MMC”.",
   "Saytdakı ünvanı «/» ilə (məsələn /xidmetler) və ya tam linki https:// ilə yazın.":

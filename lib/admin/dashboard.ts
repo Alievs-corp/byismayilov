@@ -31,6 +31,7 @@ export type DashboardSummary = {
     name: string;
     phone: string;
     preferredDate: string | null;
+    preferredTime: string | null;
     status: (typeof bookingRequests.$inferSelect)["status"];
     unread: boolean;
     serviceCount: number;
@@ -78,6 +79,7 @@ export async function getDashboardSummary(now = new Date()): Promise<DashboardSu
         name: bookingRequests.name,
         phone: bookingRequests.phone,
         preferredDate: bookingRequests.preferredDate,
+        preferredTime: bookingRequests.preferredTime,
         status: bookingRequests.status,
         seenAt: bookingRequests.seenAt,
         createdAt: bookingRequests.createdAt,

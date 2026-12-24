@@ -91,7 +91,26 @@ export const preferredDateSchema = z
     return value;
   });
 
-export const bookingSubmissionSchema = z.object({
+const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function bakuClock(now: Date): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Baku",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(now);
+}
+
+export function bookingTimeWindowOf(time: string): BookingTimeWindow {
+  if (time < "12:00") return "morning";
+  return time < "17:00" ? "afternoon" : "evening";
+}
+
+export function bookingTimeLabel(time: string | null, window: BookingTimeWindow): string {
+  return time ?? bookingTimeWindowLabels[window];
+}
+
+const submissionFields = z.object({
   name: z
     .string("Adınızı yazın.")
     .trim()
@@ -109,11 +128,22 @@ export const bookingSubmissionSchema = z.object({
     .union([z.literal(""), uuid("Usta düzgün deyil.")])
     .nullish()
     .transform((value) => value || null),
-  preferredDate: preferredDateSchema,
-  timeWindow: z.enum(bookingTimeWindows, "Vaxtı seçin.").optional().default("any"),
+  preferredDate: preferredDateSchema.refine((value) => value !== null, "Tarixi seçin."),
+  preferredTime: z.string("Saatı seçin.").regex(clock, "Saatı seçin."),
   message: optionalText(bookingLimits.message),
   locale: z.enum(locales, "Dil düzgün deyil.").optional().default("az"),
   [bookingHoneypotField]: z.string().max(500).nullish(),
+});
+
+export const bookingSubmissionSchema = submissionFields.superRefine((value, context) => {
+  const now = new Date();
+  if (value.preferredDate === bakuToday(now) && value.preferredTime <= bakuClock(now)) {
+    context.addIssue({
+      code: "custom",
+      path: ["preferredTime"],
+      message: "Gələcək bir saat seçin.",
+    });
+  }
 });
 
 export type BookingSubmissionInput = z.input<typeof bookingSubmissionSchema>;
@@ -181,6 +211,7 @@ export type BookingRequestListItemDto = {
   status: BookingStatus;
   locale: Locale;
   preferredDate: string | null;
+  preferredTime: string | null;
   timeWindow: BookingTimeWindow;
   masterName: string | null;
   services: string[];

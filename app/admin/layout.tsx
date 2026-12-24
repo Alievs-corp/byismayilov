@@ -10,7 +10,7 @@ import { getAdminLocale } from "@/lib/admin/i18n/server";
 import "../admin.css";
 
 export const metadata: Metadata = {
-  title: { default: "byismayilov admin", template: "%s | byismayilov admin" },
+  title: { default: "byismayilov22 admin", template: "%s | byismayilov22 admin" },
   robots: { index: false, follow: false },
 };
 

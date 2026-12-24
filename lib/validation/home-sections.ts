@@ -52,7 +52,7 @@ export const homeSectionLabels: Record<HomeSectionKey, MessageKey> = {
   masters: "Ustalar",
   gallery: "İşlərimiz",
   reviews: "Rəylər",
-  booking: "Onlayn qeydiyyat",
+  booking: "Onlayn rezervasiya",
   posts: "Bloq",
   contact: "Əlaqə",
 };

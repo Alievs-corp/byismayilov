@@ -116,6 +116,7 @@
   --spacing-gutter: clamp(1rem, 0.6rem + 1.8vw, 3rem);
   --spacing-column: clamp(1rem, 0.6667rem + 1.4815vw, 2rem);
   --spacing-header: clamp(4.25rem, 4rem + 1.1111vw, 5rem);
+  --spacing-tabbar: 4.25rem;
 
   --radius-*: initial;
   --radius-xs: 2px;

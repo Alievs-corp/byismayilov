@@ -103,13 +103,13 @@ export default async function DashboardPage() {
 
       <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <CountCard
-          label={t("Bu həftə yeni qeydiyyatlar")}
+          label={t("Bu həftə yeni rezervasiyalar")}
           value={summary.newBookingsThisWeek}
           detail={t("Oxunmamış: {count}", {
             count: formatNumber(summary.unreadBookings, t.locale),
           })}
           href="/admin/bookings"
-          linkLabel={t("Qeydiyyatlar")}
+          linkLabel={t("Rezervasiyalar")}
           locale={t.locale}
         />
         <CountCard
@@ -148,12 +148,12 @@ export default async function DashboardPage() {
       <div className="mt-8 grid gap-8 xl:grid-cols-12">
         <section className="xl:col-span-8">
           <div className="mb-4 flex items-center justify-between gap-4">
-            <h2 className="text-card font-normal">{t("Son qeydiyyatlar")}</h2>
+            <h2 className="text-card font-normal">{t("Son rezervasiyalar")}</h2>
             <ArrowLink href="/admin/bookings">{t("Hamısı")}</ArrowLink>
           </div>
           {summary.latestBookings.length === 0 ? (
             <EmptyState>
-              {t("Hələ qeydiyyat yoxdur. Saytdan gələn onlayn qeydiyyatlar burada görünəcək.")}
+              {t("Hələ rezervasiya yoxdur. Saytdan gələn onlayn rezervasiyalar burada görünəcək.")}
             </EmptyState>
           ) : (
             <div className="border border-border bg-white">
@@ -202,7 +202,7 @@ export default async function DashboardPage() {
                       </td>
                       <td className="px-3 py-2 tabular-nums">{request.serviceCount}</td>
                       <td className="px-3 py-2 whitespace-nowrap">
-                        {formatDay(request.preferredDate, t.locale)}
+                        {formatDay(request.preferredDate, t.locale)} {request.preferredTime}
                       </td>
                       <td className="px-3 py-2">
                         <BookingStatusBadge status={request.status} />

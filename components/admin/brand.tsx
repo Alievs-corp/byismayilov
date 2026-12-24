@@ -8,7 +8,7 @@ export function AdminBrand() {
         B
       </span>
       <span className="truncate text-card text-heading group-data-[collapsible=icon]:hidden">
-        byismayilov
+        byismayilov22
       </span>
     </span>
   );

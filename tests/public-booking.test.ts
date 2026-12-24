@@ -3,6 +3,10 @@ import { describe, expect, it } from "vitest";
 import { formatPhoneInput, normalizeAzerbaijaniPhone } from "@/lib/phone";
 import { bookingSubmissionSchema } from "@/lib/validation/booking-requests";
 
+const tomorrow = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Baku" }).format(
+  new Date(Date.now() + 24 * 60 * 60 * 1000),
+);
+
 describe("booking form helpers", () => {
   it("masks phone numbers while typing", () => {
     expect(formatPhoneInput("0552555423")).toBe("055 255 54 23");
@@ -25,7 +29,8 @@ describe("booking form helpers", () => {
       name: "  Leyla   Əliyeva ",
       phone: "055 255 54 23",
       masterId: "",
-      preferredDate: "",
+      preferredDate: tomorrow,
+      preferredTime: "14:00",
       message: "   ",
     });
     expect(parsed).toEqual({
@@ -33,8 +38,8 @@ describe("booking form helpers", () => {
       phone: "+994552555423",
       serviceIds: [],
       masterId: null,
-      preferredDate: null,
-      timeWindow: "any",
+      preferredDate: tomorrow,
+      preferredTime: "14:00",
       message: null,
       locale: "az",
     });
@@ -42,7 +47,12 @@ describe("booking form helpers", () => {
 
   it("keeps each chosen service once and caps the list", () => {
     const id = "4b3c8927-766f-4bb4-b8fa-1ab30d83a1fd";
-    const base = { name: "Leyla", phone: "0552555423" };
+    const base = {
+      name: "Leyla",
+      phone: "0552555423",
+      preferredDate: tomorrow,
+      preferredTime: "14:00",
+    };
     expect(bookingSubmissionSchema.parse({ ...base, serviceIds: [id, id] }).serviceIds).toEqual([
       id,
     ]);

@@ -255,3 +255,41 @@ export function PlayIcon(props: IconProps) {
     </Linear>
   );
 }
+
+export function HomeIcon(props: IconProps) {
+  return (
+    <Linear {...props}>
+      <path d="M12 18v-3" />
+      <path d="M10.07 2.82 3.14 8.37c-.78.62-1.28 1.93-1.11 2.91l1.33 7.96c.24 1.42 1.6 2.57 3.04 2.57h11.2c1.43 0 2.8-1.16 3.04-2.57l1.33-7.96c.16-.98-.34-2.29-1.11-2.91l-6.93-5.54c-1.07-.86-2.8-.86-3.86-.01Z" />
+    </Linear>
+  );
+}
+
+export function ScissorIcon(props: IconProps) {
+  return (
+    <Linear {...props}>
+      <circle cx="6" cy="6.5" r="3" />
+      <circle cx="6" cy="17.500" r="3" />
+      <path d="M8.5 8.2 21 18M8.500 15.800 21 6" />
+    </Linear>
+  );
+}
+
+export function CalendarIcon(props: IconProps) {
+  return (
+    <Linear {...props}>
+      <path d="M8 2v3M16 2v3M3.500 9.090h17M21 8.500V17c0 3-1.500 5-5 5H8c-3.500 0-5-2-5-5V8.500c0-3 1.500-5 5-5h8c3.500 0 5 2 5 5Z" />
+      <path d="M8 13.700h.01M12 13.700h.01M16 13.700h.01M8 16.700h.01M12 16.700h.01" />
+    </Linear>
+  );
+}
+
+export function GalleryIcon(props: IconProps) {
+  return (
+    <Linear {...props}>
+      <path d="M9 22h6c5 0 7-2 7-7V9c0-5-2-7-7-7H9C4 2 2 4 2 9v6c0 5 2 7 7 7Z" />
+      <circle cx="9" cy="9" r="2" />
+      <path d="m2.670 18.950 4.930-3.310c.79-.53 1.930-.47 2.640.14l.33.29c.78.67 2.040.67 2.820 0l4.160-3.570c.78-.67 2.040-.67 2.820 0L22 13.900" />
+    </Linear>
+  );
+}

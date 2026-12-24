@@ -1,6 +1,6 @@
 import { locales, type Locale } from "@/lib/i18n/config";
 
-export const siteName = "byismayilov";
+export const siteName = "byismayilov22";
 
 export const openGraphLocales: Record<Locale, string> = {
   az: "az_AZ",

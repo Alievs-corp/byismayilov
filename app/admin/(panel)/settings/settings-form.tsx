@@ -416,7 +416,7 @@ export function SettingsForm({ settings }: { settings: SettingsDto }) {
                       onDescriptionChange={(next) =>
                         form.setValue(`seoDescription.${locale}`, next, { shouldDirty: true })
                       }
-                      fallbackTitle={values.seoTitle?.az || "byismayilov"}
+                      fallbackTitle={values.seoTitle?.az || "byismayilov22"}
                       fallbackDescription={values.seoDescription?.az ?? ""}
                       path="/"
                       errors={{
@@ -574,13 +574,13 @@ export function SettingsForm({ settings }: { settings: SettingsDto }) {
                 />
               </FormSection>
 
-              <FormSection title={t("Qeydiyyat bildirişləri")}>
+              <FormSection title={t("Rezervasiya bildirişləri")}>
                 <FormField
                   control={form.control}
                   name="bookingNotifyEmail"
                   label={t("Bildiriş e-poçtu")}
                   description={t(
-                    "Saytdan gələn hər onlayn qeydiyyat bu ünvana göndərilir. Boş qalsa, server tənzimləməsindəki ünvan istifadə olunur.",
+                    "Saytdan gələn hər onlayn rezervasiya bu ünvana göndərilir. Boş qalsa, server tənzimləməsindəki ünvan istifadə olunur.",
                   )}
                   render={({ field, id, invalid, describedBy }) => (
                     <Input

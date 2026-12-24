@@ -193,10 +193,10 @@ export const ru = {
   "Xidmət axtar": "Найти услугу",
   "Xidmətin adı": "Название услуги",
   "Yeni xidmət əlavə et": "Добавить новую услугу",
-  "Bu həftə yeni qeydiyyatlar": "Новые записи за неделю",
+  "Bu həftə yeni rezervasiyalar": "Новые записи за неделю",
   "Oxunmamış: {count}": "Непрочитанных: {count}",
-  "Son qeydiyyatlar": "Последние записи",
-  "Hələ qeydiyyat yoxdur. Saytdan gələn onlayn qeydiyyatlar burada görünəcək.":
+  "Son rezervasiyalar": "Последние записи",
+  "Hələ rezervasiya yoxdur. Saytdan gələn onlayn rezervasiyalar burada görünəcək.":
     "Записей пока нет. Онлайн-записи с сайта появятся здесь.",
   "İstədiyi tarix": "Желаемая дата",
   "{count} kateqoriya": "{count} {count|категория|категории|категорий}",
@@ -412,10 +412,10 @@ export const en: Record<keyof typeof ru, string> = {
   "Xidmət axtar": "Search services",
   "Xidmətin adı": "Service name",
   "Yeni xidmət əlavə et": "Add a new service",
-  "Bu həftə yeni qeydiyyatlar": "New bookings this week",
+  "Bu həftə yeni rezervasiyalar": "New bookings this week",
   "Oxunmamış: {count}": "Unread: {count}",
-  "Son qeydiyyatlar": "Latest bookings",
-  "Hələ qeydiyyat yoxdur. Saytdan gələn onlayn qeydiyyatlar burada görünəcək.":
+  "Son rezervasiyalar": "Latest bookings",
+  "Hələ rezervasiya yoxdur. Saytdan gələn onlayn rezervasiyalar burada görünəcək.":
     "No bookings yet. Online bookings from the site will appear here.",
   "İstədiyi tarix": "Preferred date",
   "{count} kateqoriya": "{count} {count|category|categories}",

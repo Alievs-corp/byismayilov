@@ -11,12 +11,12 @@ type PasswordEmail = {
 
 const copy = {
   invite: {
-    subject: "byismayilov idarə panelinə dəvət",
-    lead: "Sizi byismayilov saytının idarə panelinə dəvət etdilər. Daxil olmaq üçün şifrənizi təyin edin.",
+    subject: "byismayilov22 idarə panelinə dəvət",
+    lead: "Sizi byismayilov22 saytının idarə panelinə dəvət etdilər. Daxil olmaq üçün şifrənizi təyin edin.",
     action: "Şifrəni təyin et",
   },
   reset: {
-    subject: "byismayilov idarə paneli: şifrənin bərpası",
+    subject: "byismayilov22 idarə paneli: şifrənin bərpası",
     lead: "Şifrəni bərpa etmək üçün sorğu göndərilib. Yeni şifrə təyin etmək üçün linkə keçin.",
     action: "Yeni şifrə təyin et",
   },

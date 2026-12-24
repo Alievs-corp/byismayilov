@@ -104,6 +104,16 @@ function Tile({
             </span>
           ) : cover ? (
             <Cover image={cover} sizes={tileSizes} eager={eager} />
+          ) : item.video ? (
+            <video
+              src={`${item.video.src}#t=0.1`}
+              preload="metadata"
+              muted
+              playsInline
+              aria-hidden="true"
+              tabIndex={-1}
+              className="absolute inset-0 size-full object-cover"
+            />
           ) : null}
           {item.video ? (
             <span className="text-ink absolute top-3 left-3 inline-flex size-11 items-center justify-center rounded-full bg-white/90">

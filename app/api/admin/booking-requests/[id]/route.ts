@@ -8,7 +8,7 @@ import { updateBookingRequestSchema } from "@/lib/validation/booking-requests";
 
 type Context = RouteContext<"/api/admin/booking-requests/[id]">;
 
-const missing = "Qeydiyyat tapılmadı.";
+const missing = "Rezervasiya tapılmadı.";
 
 export const GET = adminRoute<Context>(async (_request, { params }) => {
   const target = await readId(params, missing);

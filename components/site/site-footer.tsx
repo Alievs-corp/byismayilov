@@ -25,7 +25,6 @@ import { mainMenuKey } from "@/lib/validation/menus";
 import { socialNetworkLabels } from "@/lib/validation/settings";
 
 import { button, buttonArrow } from "./button";
-import { BrandMark } from "./wordmark";
 
 function Heading({ id, children }: { id: string; children: ReactNode }) {
   return (
@@ -49,7 +48,6 @@ export async function SiteFooter({ locale, dict }: { locale: Locale; dict: Dicti
   ]);
   const address = settings.address ? pickLocale(settings.address, locale) : null;
   const hours = settings.workingHours ? pickLocale(settings.workingHours, locale) : null;
-  const name = settings.legalName || dict.meta.siteName;
   const wordmark = dict.meta.siteName;
   const whatsapp = settings.whatsappNumber;
   const navigation = await Promise.all(
@@ -184,7 +182,6 @@ export async function SiteFooter({ locale, dict }: { locale: Locale; dict: Dicti
       </div>
       <div className="@container container-page" aria-hidden="true">
         <p data-wordmark="" className="footer-wordmark">
-          <BrandMark className="footer-wordmark-mark" />
           {[...wordmark].map((letter, index) => (
             <span key={index} className="inline-block overflow-clip">
               <span className="wm-l" style={{ "--i": index } as CSSProperties}>
@@ -194,9 +191,11 @@ export async function SiteFooter({ locale, dict }: { locale: Locale; dict: Dicti
           ))}
         </p>
       </div>
-      <div className="border-t border-white/10">
-        <p className="text-on-dark-muted container-page py-5 text-small">
-          {"©"} {new Date().getFullYear()} {name}. {dict.footer.rights}
+      <div className="border-t border-white/10 py-2">
+        <p className="text-on-dark-muted container-page text-small">
+          <a href="https://alievsspace.com" target="_blank" rel="noopener" className={rowLink}>
+            {dict.footer.rights.replace("{year}", String(new Date().getFullYear()))}
+          </a>
         </p>
       </div>
     </footer>

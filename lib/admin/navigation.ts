@@ -58,10 +58,10 @@ export const adminNavigation: AdminNavGroup[] = [
     ],
   },
   {
-    label: "Qeydiyyat#nav",
+    label: "Rezervasiya#nav",
     items: [
       {
-        title: "Qeydiyyatlar",
+        title: "Rezervasiyalar",
         href: "/admin/bookings",
         icon: CalendarCheck,
         counter: "unreadBookings",

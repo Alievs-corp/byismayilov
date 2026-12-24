@@ -195,7 +195,7 @@ describe("text fitting", () => {
       name: "[Haircut]",
       admin: "A short admin text.",
       summary: "A longer summary of the service that explains what happens during the visit.",
-      fallback: "[Haircut] at the byismayilov salon. Price, duration and online booking.",
+      fallback: "[Haircut] at the byismayilov22 salon. Price, duration and online booking.",
     });
     expect(text.startsWith("[Haircut]: A short admin text.")).toBe(true);
     expect(text.length).toBeGreaterThanOrEqual(90);
@@ -236,7 +236,7 @@ describe("page metadata", () => {
       url: "/ru/xidmetler/strizhka",
       locale: "ru_RU",
       alternateLocale: ["az_AZ", "en_US"],
-      siteName: "byismayilov",
+      siteName: "byismayilov22",
       images: [{ url: "/og/ru/service/strizhka.png", width: 1200, height: 630 }],
     });
   });
@@ -324,7 +324,7 @@ describe("page metadata", () => {
     ).toEqual({ google: "g-code", yandex: "y-code", other: { "msvalidate.01": "b-code" } });
     const root = rootMetadata({
       origin: siteUrl,
-      siteName: "byismayilov",
+      siteName: "byismayilov22",
       description: "d",
       searchIndexing: false,
       seo: { googleVerification: "g-code" },
@@ -360,7 +360,7 @@ describe("JSON-LD builders", () => {
     expect(business).toMatchObject({
       "@type": "BeautySalon",
       "@id": `${siteUrl}/#organization`,
-      name: "byismayilov",
+      name: "byismayilov22",
       url: `${siteUrl}/ru`,
       telephone: "+994501234567",
       email: "salon@example.com",
@@ -549,7 +549,7 @@ describe("JSON-LD builders", () => {
     const site = websiteJsonLd({ locale: "en", siteUrl });
     expect(site).toMatchObject({
       "@type": "WebSite",
-      name: "byismayilov",
+      name: "byismayilov22",
       url: `${siteUrl}/en`,
       inLanguage: "en",
     });
@@ -563,7 +563,7 @@ describe("JSON-LD builders", () => {
       dateModified: "2026-02-01T00:00:00.000Z",
       locale: "az",
       siteUrl,
-      publisherName: "byismayilov",
+      publisherName: "byismayilov22",
       logo: "/media/logo.png",
     });
     expect(validate(post)).toEqual([]);
@@ -726,7 +726,7 @@ describe("generative engine files", () => {
 
   it("builds llms.txt in the proposed shape with real facts, prices and language links", async () => {
     const text = buildLlmsTxt(await context("en"));
-    expect(text).toMatch(/^# byismayilov\n\n> .+\n\n- /);
+    expect(text).toMatch(/^# byismayilov22\n\n> .+\n\n- /);
     expect(text).toContain("- Address: 1 [Street], AZ1000, Baku");
     expect(text).toMatch(/\n## [^\n]+\n\n- \[/);
     expect(text).toContain(`[[Haircut]](${siteUrl}/en/xidmetler/haircut): from 30 AZN, 60 min`);
@@ -832,7 +832,7 @@ describe("generative engine files", () => {
     expect(resolveMarkdown(ctx, ["elaqe"])?.canonical).toBe(`${siteUrl}/ru/elaqe`);
     expect(resolveMarkdown(ctx, ["qeydiyyat"])?.body).toContain("# Онлайн-запись");
     expect(resolveMarkdown(ctx, ["o-nas"])?.body).toContain("# О нас");
-    expect(resolveMarkdown(ctx, [])?.body).toContain("# byismayilov");
+    expect(resolveMarkdown(ctx, [])?.body).toContain("# byismayilov22");
     expect(resolveMarkdown(ctx, ["xidmetler", "yoxdur"])).toBeNull();
     expect(resolveMarkdown(ctx, ["bloq"])).toBeNull();
     expect(resolveMarkdown(ctx, ["mehsullar", "x"])).toBeNull();
@@ -849,7 +849,7 @@ describe("generative engine files", () => {
     expect(resolveOgCard(corpus, dict, "ru", "service", "yoxdur")).toBeNull();
     expect(resolveOgCard(corpus, dict, "ru", "home", "default")?.title).toBe(dict.meta.homeTitle);
     for (const kind of ["services", "masters", "gallery", "contact", "booking", "blog"] as const) {
-      expect(resolveOgCard(corpus, dict, "ru", kind, "default")?.eyebrow).toBe("byismayilov");
+      expect(resolveOgCard(corpus, dict, "ru", kind, "default")?.eyebrow).toBe("byismayilov22");
     }
   });
 });

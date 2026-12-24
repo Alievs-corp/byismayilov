@@ -7,7 +7,7 @@ import { BookingDetail } from "../booking-detail";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getAdminT();
-  return { title: t("Qeydiyyat") };
+  return { title: t("Rezervasiya") };
 }
 
 export const instant = false;

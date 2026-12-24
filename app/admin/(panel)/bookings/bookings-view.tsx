@@ -46,7 +46,7 @@ import { formatAzerbaijaniPhone } from "@/lib/phone";
 import {
   bookingStatuses,
   bookingStatusLabels,
-  bookingTimeWindowLabels,
+  bookingTimeLabel,
   type BookingRequestListItemDto,
   type BookingRequestSortField,
   type BookingRequestStatusFilter,
@@ -144,7 +144,7 @@ export function BookingsView({ role }: { role: UserRole }) {
             <span className="flex flex-col">
               <span>{formatDay(row.original.preferredDate, t.locale)}</span>
               <span className="text-muted-foreground">
-                {t.message(bookingTimeWindowLabels[row.original.timeWindow])}
+                {t.message(bookingTimeLabel(row.original.preferredTime, row.original.timeWindow))}
               </span>
             </span>
           ),
@@ -186,7 +186,7 @@ export function BookingsView({ role }: { role: UserRole }) {
   async function remove(booking: BookingRequestListItemDto): Promise<boolean> {
     try {
       await deleteBooking(booking.id).unwrap();
-      toast.success(t("«{name}» qeydiyyatı silindi.", { name: booking.name }));
+      toast.success(t("«{name}» rezervasiyası silindi.", { name: booking.name }));
       return true;
     } catch (error) {
       toast.error(apiErrorMessage(error));
@@ -245,7 +245,7 @@ export function BookingsView({ role }: { role: UserRole }) {
 
   const filtered = Boolean(list.args.search || status !== "all" || from || to);
   const statusOptions: { value: BookingRequestStatusFilter; label: string }[] = [
-    { value: "all", label: t("Bütün qeydiyyatlar") },
+    { value: "all", label: t("Bütün rezervasiyalar") },
     { value: "unread", label: t("Oxunmamış") },
     ...bookingStatuses.map((value) => ({
       value,
@@ -256,9 +256,9 @@ export function BookingsView({ role }: { role: UserRole }) {
   return (
     <>
       <PageHeader
-        title={t("Qeydiyyatlar")}
+        title={t("Rezervasiyalar")}
         description={t(
-          "Saytdakı onlayn qeydiyyat formasından gələn sorğular. Yeni qeydiyyat açılanda oxunmuş sayılır.",
+          "Saytdakı onlayn rezervasiya formasından gələn sorğular. Yeni rezervasiya açılanda oxunmuş sayılır.",
         )}
         actions={
           <Button asChild variant="outline">
@@ -277,7 +277,7 @@ export function BookingsView({ role }: { role: UserRole }) {
             </Button>
           }
         >
-          {t("Qeydiyyatlar yüklənmədi.")}
+          {t("Rezervasiyalar yüklənmədi.")}
         </EmptyState>
       ) : (
         <DataTable
@@ -339,8 +339,10 @@ export function BookingsView({ role }: { role: UserRole }) {
           empty={
             <EmptyState>
               {filtered
-                ? t("Seçimə uyğun qeydiyyat tapılmadı.")
-                : t("Hələ qeydiyyat yoxdur. Saytdan gələn onlayn qeydiyyatlar burada görünəcək.")}
+                ? t("Seçimə uyğun rezervasiya tapılmadı.")
+                : t(
+                    "Hələ rezervasiya yoxdur. Saytdan gələn onlayn rezervasiyalar burada görünəcək.",
+                  )}
             </EmptyState>
           }
         />
@@ -351,8 +353,8 @@ export function BookingsView({ role }: { role: UserRole }) {
           onOpenChange={(open) => {
             if (!open) setDeleting(null);
           }}
-          title={t("«{name}» qeydiyyatı silinsin?", { name: deleting.name })}
-          description={t("Qeydiyyat həmişəlik silinəcək. Bu əməliyyat geri qaytarılmır.")}
+          title={t("«{name}» rezervasiyası silinsin?", { name: deleting.name })}
+          description={t("Rezervasiya həmişəlik silinəcək. Bu əməliyyat geri qaytarılmır.")}
           confirmLabel={t("Sil")}
           destructive
           onConfirm={() => remove(deleting)}

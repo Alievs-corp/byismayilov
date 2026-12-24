@@ -347,7 +347,7 @@ export function CategoryForm({
                       onDescriptionChange={(next) =>
                         form.setValue(`seoDescription.${locale}`, next, { shouldDirty: true })
                       }
-                      fallbackTitle={`${name?.[locale] || name?.az || ""} | byismayilov`}
+                      fallbackTitle={`${name?.[locale] || name?.az || ""} | byismayilov22`}
                       fallbackDescription={richTextToPlain(
                         (values.description?.[locale] ??
                           values.description?.az ??

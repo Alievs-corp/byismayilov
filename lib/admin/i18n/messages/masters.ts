@@ -21,7 +21,7 @@ export const ru = {
   "Seçilib: {count}": "Выбрано: {count}",
   Qaralama: "Черновик",
   "Ustanı redaktə et": "Редактировать мастера",
-  "Usta «Ustalar» səhifəsində və qeydiyyat formasında göstərilir.":
+  "Usta «Ustalar» səhifəsində və rezervasiya formasında göstərilir.":
     "Мастер показывается на странице «Мастера» и в форме записи.",
   "İxtisas ({locale})": "Специализация ({locale})",
   "Məsələn: saç ustası, manikür ustası.": "Например: парикмахер, мастер маникюра.",
@@ -31,13 +31,13 @@ export const ru = {
   "Profilin tam ünvanı. Boş qalsa, saytda göstərilmir.":
     "Полный адрес профиля. Если пусто, на сайте не показывается.",
   "Etdiyi xidmətlər": "Услуги мастера",
-  "Qeydiyyat formasında bu xidmətlər üçün usta kimi təklif olunur.":
+  "Rezervasiya formasında bu xidmətlər üçün usta kimi təklif olunur.":
     "В форме записи предлагается мастером для этих услуг.",
-  "Ustalar «Ustalar» səhifəsində və qeydiyyat formasında bu sırada göstərilir. Sürüşdürərək və ya kart menyusundan sıranı dəyişin.":
+  "Ustalar «Ustalar» səhifəsində və rezervasiya formasında bu sırada göstərilir. Sürüşdürərək və ya kart menyusundan sıranı dəyişin.":
     "Мастера показываются на странице «Мастера» и в форме записи в этом порядке. Меняйте порядок перетаскиванием или через меню карточки.",
   "Ustalar yüklənmədi.": "Не удалось загрузить мастеров.",
   "Hələ usta əlavə olunmayıb.": "Мастеров пока нет.",
-  "Usta saytdan götürüləcək. Foto media kitabxanasında qalır, keçmiş qeydiyyatlarda adı saxlanılır.":
+  "Usta saytdan götürüləcək. Foto media kitabxanasında qalır, keçmiş rezervasiyalarda adı saxlanılır.":
     "Мастер будет убран с сайта. Фото останется в медиатеке, имя сохранится в прошлых записях.",
   "{count} xidmət": "{count} {count|услуга|услуги|услуг}",
   "Usta tapılmadı.": "Мастер не найден.",
@@ -70,7 +70,7 @@ export const en: Record<keyof typeof ru, string> = {
   "Seçilib: {count}": "Selected: {count}",
   Qaralama: "Draft",
   "Ustanı redaktə et": "Edit master",
-  "Usta «Ustalar» səhifəsində və qeydiyyat formasında göstərilir.":
+  "Usta «Ustalar» səhifəsində və rezervasiya formasında göstərilir.":
     "The master is shown on the Masters page and in the booking form.",
   "İxtisas ({locale})": "Speciality ({locale})",
   "Məsələn: saç ustası, manikür ustası.": "For example: hair stylist, nail technician.",
@@ -80,13 +80,13 @@ export const en: Record<keyof typeof ru, string> = {
   "Profilin tam ünvanı. Boş qalsa, saytda göstərilmir.":
     "The full profile address. Left empty, it is not shown on the site.",
   "Etdiyi xidmətlər": "Services this master does",
-  "Qeydiyyat formasında bu xidmətlər üçün usta kimi təklif olunur.":
+  "Rezervasiya formasında bu xidmətlər üçün usta kimi təklif olunur.":
     "Offered as the master for these services in the booking form.",
-  "Ustalar «Ustalar» səhifəsində və qeydiyyat formasında bu sırada göstərilir. Sürüşdürərək və ya kart menyusundan sıranı dəyişin.":
+  "Ustalar «Ustalar» səhifəsində və rezervasiya formasında bu sırada göstərilir. Sürüşdürərək və ya kart menyusundan sıranı dəyişin.":
     "Masters are shown on the Masters page and in the booking form in this order. Drag or use the card menu to change the order.",
   "Ustalar yüklənmədi.": "Masters did not load.",
   "Hələ usta əlavə olunmayıb.": "No masters yet.",
-  "Usta saytdan götürüləcək. Foto media kitabxanasında qalır, keçmiş qeydiyyatlarda adı saxlanılır.":
+  "Usta saytdan götürüləcək. Foto media kitabxanasında qalır, keçmiş rezervasiyalarda adı saxlanılır.":
     "The master will be removed from the site. The photo stays in the media library and past bookings keep the name.",
   "{count} xidmət": "{count} {count|service|services}",
   "Usta tapılmadı.": "Master not found.",

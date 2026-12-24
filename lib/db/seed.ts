@@ -13,7 +13,7 @@ export const seedHero = {
     en: "Hair colouring and cuts",
   },
   subline: null,
-  ctaLabel: { az: "Onlayn qeydiyyat", ru: "Онлайн-запись", en: "Book online" },
+  ctaLabel: { az: "Onlayn rezervasiya", ru: "Онлайн-запись", en: "Book online" },
   ctaHref: "/qeydiyyat",
   filmId: null,
 };
@@ -42,7 +42,7 @@ export async function seedDatabase(db: Database): Promise<SeedSummary> {
   return db.transaction(async (tx) => {
     const settingsRows = await tx
       .insert(schema.settings)
-      .values({ id: 1, legalName: "byismayilov", hero: seedHero })
+      .values({ id: 1, legalName: "byismayilov22", hero: seedHero })
       .onConflictDoNothing()
       .returning({ id: schema.settings.id });
 

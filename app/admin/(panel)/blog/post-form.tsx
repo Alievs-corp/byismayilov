@@ -407,7 +407,7 @@ export function PostForm({ post }: { post: PostDetailDto | null }) {
                 onDescriptionChange={(locale, next) =>
                   form.setValue(`seoDescription.${locale}`, next, { shouldDirty: true })
                 }
-                fallbackTitle={(locale) => `${title?.[locale] || title?.az || ""} | byismayilov`}
+                fallbackTitle={(locale) => `${title?.[locale] || title?.az || ""} | byismayilov22`}
                 fallbackDescription={(locale) =>
                   (
                     values.excerpt?.[locale] ||

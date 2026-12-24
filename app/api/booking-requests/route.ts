@@ -36,7 +36,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     return jsonError(
       429,
       "too-many-requests",
-      "Son bir saatda bu ünvandan çox qeydiyyat göndərilib. Bir az sonra yenidən cəhd edin və ya bizə zəng edin.",
+      "Son bir saatda bu ünvandan çox rezervasiya göndərilib. Bir az sonra yenidən cəhd edin və ya bizə zəng edin.",
     );
   }
   return Response.json({ id: result.id }, { status: 201 });
