@@ -27,10 +27,6 @@ export type BookingFormLabels = {
   anyMaster: string;
   date: string;
   time: string;
-  timeAny: string;
-  timeMorning: string;
-  timeAfternoon: string;
-  timeEvening: string;
   message: string;
   messagePlaceholder: string;
   submit: string;
@@ -40,6 +36,7 @@ export type BookingFormLabels = {
   errorName: string;
   errorPhone: string;
   errorDate: string;
+  errorTime: string;
   errorServices: string;
   errorTooLong: string;
   errorGeneric: string;
@@ -65,9 +62,15 @@ export type BookingServiceGroup = {
   services: { id: string; name: string }[];
 };
 
-type Field = "name" | "phone" | "serviceIds" | "masterId" | "preferredDate" | "message" | "consent";
-
-type TimeWindow = "any" | "morning" | "afternoon" | "evening";
+type Field =
+  | "name"
+  | "phone"
+  | "serviceIds"
+  | "masterId"
+  | "preferredDate"
+  | "preferredTime"
+  | "message"
+  | "consent";
 
 type Values = {
   name: string;
@@ -75,7 +78,7 @@ type Values = {
   serviceIds: string[];
   masterId: string;
   preferredDate: string;
-  timeWindow: TimeWindow;
+  preferredTime: string;
   message: string;
   consent: boolean;
 };
@@ -86,6 +89,7 @@ const fieldNames: readonly Field[] = [
   "serviceIds",
   "masterId",
   "preferredDate",
+  "preferredTime",
   "name",
   "phone",
   "message",
@@ -105,6 +109,8 @@ function fieldMessage(field: Field, labels: BookingFormLabels): string {
       return labels.errorPhone;
     case "preferredDate":
       return labels.errorDate;
+    case "preferredTime":
+      return labels.errorTime;
     case "serviceIds":
       return labels.errorServices;
     case "message":
@@ -184,7 +190,7 @@ export function BookingForm({
     serviceIds: initialServiceIds,
     masterId: initialMasterId,
     preferredDate: "",
-    timeWindow: "any",
+    preferredTime: "",
     message: "",
     consent: false,
   };
@@ -234,7 +240,6 @@ export function BookingForm({
     const payload = {
       ...submitted,
       masterId: values.masterId || null,
-      preferredDate: values.preferredDate || null,
       locale,
       [bookingHoneypotField]: honeypot,
     };
@@ -321,7 +326,9 @@ export function BookingForm({
             {values.preferredDate ? (
               <div>
                 <dt className="text-label text-ink-muted uppercase">{labels.successDate}</dt>
-                <dd className="tabular mt-1">{values.preferredDate}</dd>
+                <dd className="tabular mt-1">
+                  {values.preferredDate.split("-").reverse().join(".")}, {values.preferredTime}
+                </dd>
               </div>
             ) : null}
           </dl>
@@ -335,13 +342,6 @@ export function BookingForm({
 
   const describedBy = (field: Field, hint?: boolean) =>
     errors[field] ? `${id(field)}-error` : hint ? `${id(field)}-hint` : undefined;
-
-  const timeOptions: { value: TimeWindow; label: string }[] = [
-    { value: "any", label: labels.timeAny },
-    { value: "morning", label: labels.timeMorning },
-    { value: "afternoon", label: labels.timeAfternoon },
-    { value: "evening", label: labels.timeEvening },
-  ];
 
   const stepHeading = (index: number, title: string) => (
     <h2 className="text-label text-caramel-ink flex items-center gap-4 border-b border-line pb-3 font-sans uppercase">
@@ -417,36 +417,39 @@ export function BookingForm({
       </fieldset>
       <div className="flex flex-col gap-6">
         {stepHeading(2, labels.stepTime)}
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-6">
           {masters.length ? (
-            <FormField
-              id={id("masterId")}
-              label={labels.master}
-              requiredLabel={labels.required}
-              error={errors.masterId}
-            >
-              <select
+            <div className="col-span-2">
+              <FormField
                 id={id("masterId")}
-                name="masterId"
-                data-field="masterId"
-                value={values.masterId}
-                onChange={(event) => update("masterId", event.target.value)}
-                aria-invalid={errors.masterId ? true : undefined}
-                aria-describedby={describedBy("masterId")}
-                className={selectControl}
+                label={labels.master}
+                requiredLabel={labels.required}
+                error={errors.masterId}
               >
-                <option value="">{labels.anyMaster}</option>
-                {masters.map((master) => (
-                  <option key={master.id} value={master.id}>
-                    {master.name}
-                  </option>
-                ))}
-              </select>
-            </FormField>
+                <select
+                  id={id("masterId")}
+                  name="masterId"
+                  data-field="masterId"
+                  value={values.masterId}
+                  onChange={(event) => update("masterId", event.target.value)}
+                  aria-invalid={errors.masterId ? true : undefined}
+                  aria-describedby={describedBy("masterId")}
+                  className={selectControl}
+                >
+                  <option value="">{labels.anyMaster}</option>
+                  {masters.map((master) => (
+                    <option key={master.id} value={master.id}>
+                      {master.name}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+            </div>
           ) : null}
           <FormField
             id={id("preferredDate")}
             label={labels.date}
+            required
             requiredLabel={labels.required}
             error={errors.preferredDate}
           >
@@ -463,27 +466,26 @@ export function BookingForm({
               className={fieldControl}
             />
           </FormField>
+          <FormField
+            id={id("preferredTime")}
+            label={labels.time}
+            required
+            requiredLabel={labels.required}
+            error={errors.preferredTime}
+          >
+            <input
+              id={id("preferredTime")}
+              name="preferredTime"
+              data-field="preferredTime"
+              type="time"
+              value={values.preferredTime}
+              onChange={(event) => update("preferredTime", event.target.value)}
+              aria-invalid={errors.preferredTime ? true : undefined}
+              aria-describedby={describedBy("preferredTime")}
+              className={fieldControl}
+            />
+          </FormField>
         </div>
-        <fieldset>
-          <legend className={fieldLabel}>{labels.time}</legend>
-          <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {timeOptions.map((option) => (
-              <li key={option.value}>
-                <label className={choiceChip}>
-                  <input
-                    type="radio"
-                    name="timeWindow"
-                    value={option.value}
-                    checked={values.timeWindow === option.value}
-                    onChange={() => update("timeWindow", option.value)}
-                    className={choiceInput}
-                  />
-                  {option.label}
-                </label>
-              </li>
-            ))}
-          </ul>
-        </fieldset>
       </div>
       <div className="flex flex-col gap-6">
         {stepHeading(3, labels.stepContact)}

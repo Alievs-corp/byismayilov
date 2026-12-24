@@ -7,7 +7,7 @@ import { BookingsView } from "./bookings-view";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getAdminT();
-  return { title: t("Qeydiyyatlar") };
+  return { title: t("Rezervasiyalar") };
 }
 
 export const instant = false;

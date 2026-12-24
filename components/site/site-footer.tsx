@@ -25,7 +25,6 @@ import { mainMenuKey } from "@/lib/validation/menus";
 import { socialNetworkLabels } from "@/lib/validation/settings";
 
 import { button, buttonArrow } from "./button";
-import { BrandMark } from "./wordmark";
 
 function Heading({ id, children }: { id: string; children: ReactNode }) {
   return (
@@ -184,7 +183,6 @@ export async function SiteFooter({ locale, dict }: { locale: Locale; dict: Dicti
       </div>
       <div className="@container container-page" aria-hidden="true">
         <p data-wordmark="" className="footer-wordmark">
-          <BrandMark className="footer-wordmark-mark" />
           {[...wordmark].map((letter, index) => (
             <span key={index} className="inline-block overflow-clip">
               <span className="wm-l" style={{ "--i": index } as CSSProperties}>

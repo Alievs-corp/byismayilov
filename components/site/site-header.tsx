@@ -2,7 +2,6 @@ import { connection } from "next/server";
 
 import { localePath, locales, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { pickLocale } from "@/lib/i18n/localized";
 import { hideBlogWithoutPosts } from "@/lib/public/blog-link";
 import { getMenu, type PublicMenuItem } from "@/lib/public/menus";
 import { getSiteSettings } from "@/lib/public/settings";
@@ -11,6 +10,7 @@ import { mainMenuKey } from "@/lib/validation/menus";
 
 import { HeaderBar, type HeaderLink } from "./header-bar";
 import { SiteLogo } from "./site-logo";
+import { TabBar, type TabIcon } from "./tab-bar";
 
 function fallbackMenu(locale: Locale, dict: Dictionary): PublicMenuItem[] {
   const item = (id: string, label: string, path: string): PublicMenuItem => ({
@@ -43,29 +43,36 @@ export async function SiteHeader({ locale, dict }: { locale: Locale; dict: Dicti
     string
   >;
 
+  const tab = (icon: TabIcon, label: string, path = "") => ({
+    icon,
+    label,
+    href: localePath(locale, path),
+  });
+  const tabs = [
+    tab("home", dict.tabs.home),
+    tab("services", dict.tabs.services, routes.services()),
+    tab("booking", dict.tabs.booking, routes.booking()),
+    tab("gallery", dict.tabs.gallery, routes.gallery()),
+    tab("contact", dict.tabs.contact, routes.contact()),
+  ];
+
   return (
-    <HeaderBar
-      locale={locale}
-      home={localePath(locale)}
-      items={items}
-      brand={<SiteLogo image={settings.logoLight} name={dict.meta.siteName} />}
-      siteName={dict.meta.siteName}
-      booking={{ href: localePath(locale, routes.booking()), label: dict.common.bookOnline }}
-      names={names}
-      labels={{
-        navigation: dict.common.mainNavigation,
-        language: dict.common.language,
-        openMenu: dict.common.openMenu,
-        closeMenu: dict.common.closeMenu,
-        home: dict.common.home,
-        contact: dict.common.contact,
-        instagram: dict.masters.instagram,
-      }}
-      contact={{
-        phones: settings.phones.map((phone) => phone.number),
-        address: settings.address ? pickLocale(settings.address, locale) || null : null,
-        instagram: settings.socials.find((social) => social.network === "instagram")?.url ?? null,
-      }}
-    />
+    <>
+      <HeaderBar
+        locale={locale}
+        home={localePath(locale)}
+        items={items}
+        brand={<SiteLogo image={settings.logoLight} name={dict.meta.siteName} />}
+        siteName={dict.meta.siteName}
+        booking={{ href: localePath(locale, routes.booking()), label: dict.common.bookOnline }}
+        names={names}
+        labels={{
+          navigation: dict.common.mainNavigation,
+          language: dict.common.language,
+          home: dict.common.home,
+        }}
+      />
+      <TabBar tabs={tabs} label={dict.common.mainNavigation} />
+    </>
   );
 }

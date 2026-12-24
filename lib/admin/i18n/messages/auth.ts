@@ -36,7 +36,7 @@ export const ru = {
   "Şifrəni saxla": "Сохранить пароль",
   "Şifrəni göstər": "Показать пароль",
   "Şifrəni gizlət": "Скрыть пароль",
-  "byismayilov idarə paneli": "Панель управления byismayilov",
+  "byismayilov22 idarə paneli": "Панель управления byismayilov22",
 } satisfies Messages;
 
 export const en: Record<keyof typeof ru, string> = {
@@ -75,5 +75,5 @@ export const en: Record<keyof typeof ru, string> = {
   "Şifrəni saxla": "Save password",
   "Şifrəni göstər": "Show password",
   "Şifrəni gizlət": "Hide password",
-  "byismayilov idarə paneli": "byismayilov dashboard",
+  "byismayilov22 idarə paneli": "byismayilov22 dashboard",
 };

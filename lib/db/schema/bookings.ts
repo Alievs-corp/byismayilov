@@ -34,6 +34,7 @@ export const bookingRequests = pgTable(
     masterId: uuid("master_id").references(() => masters.id, { onDelete: "set null" }),
     masterName: text("master_name"),
     preferredDate: date("preferred_date", { mode: "string" }),
+    preferredTime: text("preferred_time"),
     timeWindow: bookingTimeWindow("time_window").notNull().default("any"),
     message: text("message"),
     status: bookingStatus("status").notNull().default("new"),

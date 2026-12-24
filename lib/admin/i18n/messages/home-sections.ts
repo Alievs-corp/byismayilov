@@ -107,14 +107,14 @@ export const ru = {
   "Aktiv işlər, «İşlərimiz» səhifəsindəki sıra ilə.":
     "Активные работы в порядке со страницы «Наши работы».",
   "Aktiv rəylər, rəylər səhifəsindəki sıra ilə.": "Активные отзывы в порядке со страницы отзывов.",
-  "Onlayn qeydiyyat səhifəsinə çağırış.": "Призыв перейти к онлайн-записи.",
+  "Onlayn rezervasiya səhifəsinə çağırış.": "Призыв перейти к онлайн-записи.",
   "Ünvan, telefon, WhatsApp və iş saatları tənzimləmələrdən.":
     "Адрес, телефон, WhatsApp и часы работы из настроек.",
-  "Onlayn qeydiyyat": "Онлайн-запись",
+  "Onlayn rezervasiya": "Онлайн-запись",
   Ustalar: "Мастера",
   İşlərimiz: "Наши работы",
   Rəylər: "Отзывы",
-  Qeydiyyatlar: "Записи",
+  Rezervasiyalar: "Записи",
   Xidmətlər: "Услуги",
   Əlaqə: "Контакты",
   "Xidmət düzgün deyil.": "Неверная услуга.",
@@ -126,7 +126,7 @@ export const ru = {
   "Xidmətlər səhifəsi": "Страница услуг",
   "Ustalar səhifəsi": "Страница мастеров",
   "«İşlərimiz» səhifəsi": "Страница «Наши работы»",
-  "Onlayn qeydiyyat forması": "Форма онлайн-записи",
+  "Onlayn rezervasiya forması": "Форма онлайн-записи",
   "Dil adları": "Названия языков",
   "Səhifə məzmunu": "Содержание страниц",
 } satisfies Messages;
@@ -238,14 +238,14 @@ export const en: Record<keyof typeof ru, string> = {
     "Active works, in the order of the Our work page.",
   "Aktiv rəylər, rəylər səhifəsindəki sıra ilə.":
     "Active reviews, in the order of the reviews page.",
-  "Onlayn qeydiyyat səhifəsinə çağırış.": "A call to the online booking page.",
+  "Onlayn rezervasiya səhifəsinə çağırış.": "A call to the online booking page.",
   "Ünvan, telefon, WhatsApp və iş saatları tənzimləmələrdən.":
     "Address, phone, WhatsApp and opening hours from the settings.",
-  "Onlayn qeydiyyat": "Online booking",
+  "Onlayn rezervasiya": "Online booking",
   Ustalar: "Masters",
   İşlərimiz: "Our work",
   Rəylər: "Reviews",
-  Qeydiyyatlar: "Bookings",
+  Rezervasiyalar: "Bookings",
   Xidmətlər: "Services",
   Əlaqə: "Contact",
   "Xidmət düzgün deyil.": "Invalid service.",
@@ -257,7 +257,7 @@ export const en: Record<keyof typeof ru, string> = {
   "Xidmətlər səhifəsi": "Services page",
   "Ustalar səhifəsi": "Masters page",
   "«İşlərimiz» səhifəsi": "Our work page",
-  "Onlayn qeydiyyat forması": "Online booking form",
+  "Onlayn rezervasiya forması": "Online booking form",
   "Dil adları": "Language names",
   "Səhifə məzmunu": "Page contents",
 };

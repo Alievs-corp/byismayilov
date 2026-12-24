@@ -358,7 +358,7 @@ export function PageForm({ page }: { page: PageDetailDto | null }) {
                 onDescriptionChange={(locale, next) =>
                   form.setValue(`seoDescription.${locale}`, next, { shouldDirty: true })
                 }
-                fallbackTitle={(locale) => `${title?.[locale] || title?.az || ""} | byismayilov`}
+                fallbackTitle={(locale) => `${title?.[locale] || title?.az || ""} | byismayilov22`}
                 fallbackDescription={(locale) =>
                   richTextToPlain(
                     (values.content?.[locale] ?? values.content?.az ?? null) as RichTextDoc | null,

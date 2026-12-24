@@ -5,7 +5,7 @@ import { escapeHtml, type MailMessage } from "@/lib/mail";
 import { formatAzerbaijaniPhone } from "@/lib/phone";
 import {
   bookingLocaleLabels,
-  bookingTimeWindowLabels,
+  bookingTimeLabel,
   type BookingTimeWindow,
 } from "@/lib/validation/booking-requests";
 
@@ -16,6 +16,7 @@ export type BookingRequestEmail = {
   message: string | null;
   locale: Locale;
   preferredDate: string | null;
+  preferredTime: string | null;
   timeWindow: BookingTimeWindow;
   masterName: string | null;
   services: string[];
@@ -37,14 +38,14 @@ export function bookingRequestEmail(
     ["Ad", request.name],
     ["Telefon", formatAzerbaijaniPhone(request.phone)],
     ["Tarix", formatBookingDate(request.preferredDate) ?? "Seçilməyib"],
-    ["Vaxt", bookingTimeWindowLabels[request.timeWindow]],
+    ["Vaxt", bookingTimeLabel(request.preferredTime, request.timeWindow)],
     ["Usta", request.masterName ?? "Fərq etməz"],
     ["Dil", bookingLocaleLabels[request.locale]],
   ];
   const filled = details.filter((entry): entry is [string, string] => Boolean(entry[1]));
 
   const text = [
-    "Saytdan yeni onlayn qeydiyyat gəlib.",
+    "Saytdan yeni onlayn rezervasiya gəlib.",
     "",
     ...filled.map(([label, value]) => `${label}: ${value}`),
     "",
@@ -56,7 +57,7 @@ export function bookingRequestEmail(
     "Mesaj:",
     request.message ?? "Mesaj yazılmayıb.",
     "",
-    `Qeydiyyata bax: ${url}`,
+    `Rezervasiyaya bax: ${url}`,
   ].join("\n");
 
   const rows = filled
@@ -73,14 +74,14 @@ export function bookingRequestEmail(
     : `<p style="margin:0;color:#767676">Mesaj yazılmayıb.</p>`;
 
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#111111">
-<p>Saytdan yeni onlayn qeydiyyat gəlib.</p>
+<p>Saytdan yeni onlayn rezervasiya gəlib.</p>
 <table style="border-collapse:collapse;font-size:15px">${rows}</table>
 <p style="margin:16px 0 4px;color:#767676">Xidmətlər</p>
 ${serviceList}
 <p style="margin:16px 0 4px;color:#767676">Mesaj</p>
 ${message}
-<p style="margin-top:24px"><a href="${escapeHtml(url)}" style="display:inline-block;padding:10px 24px;border-radius:999px;background:#111111;color:#ffffff;text-decoration:none">Qeydiyyata bax</a></p>
+<p style="margin-top:24px"><a href="${escapeHtml(url)}" style="display:inline-block;padding:10px 24px;border-radius:999px;background:#111111;color:#ffffff;text-decoration:none">Rezervasiyaya bax</a></p>
 </div>`;
 
-  return { to, subject: `Yeni qeydiyyat: ${request.name}`, text, html };
+  return { to, subject: `Yeni rezervasiya: ${request.name}`, text, html };
 }

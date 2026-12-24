@@ -52,9 +52,9 @@ const sources: Record<HomeSectionKey, { text: MessageKey; href: string; link: Me
     link: "Rəylər",
   },
   booking: {
-    text: "Onlayn qeydiyyat səhifəsinə çağırış.",
+    text: "Onlayn rezervasiya səhifəsinə çağırış.",
     href: "/admin/bookings",
-    link: "Qeydiyyatlar",
+    link: "Rezervasiyalar",
   },
   posts: {
     text: "Ən son dərc olunmuş 3 bloq yazısı.",

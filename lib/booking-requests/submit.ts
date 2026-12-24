@@ -9,7 +9,11 @@ import { getDb } from "@/lib/db";
 import { bookingRequestServices, bookingRequests, masters, services } from "@/lib/db/schema";
 import { serverEnv } from "@/lib/env.server";
 import { sendMail } from "@/lib/mail";
-import { bookingRateLimit, type BookingSubmissionValues } from "@/lib/validation/booking-requests";
+import {
+  bookingRateLimit,
+  bookingTimeWindowOf,
+  type BookingSubmissionValues,
+} from "@/lib/validation/booking-requests";
 
 import { bookingRequestEmail } from "./email";
 
@@ -100,7 +104,8 @@ export async function submitBookingRequest(
         masterId: master?.id ?? null,
         masterName: master?.name ?? null,
         preferredDate: values.preferredDate,
-        timeWindow: values.timeWindow,
+        preferredTime: values.preferredTime,
+        timeWindow: bookingTimeWindowOf(values.preferredTime),
         message: values.message,
         locale: values.locale,
         ipHash,
@@ -132,7 +137,8 @@ export async function submitBookingRequest(
           message: values.message,
           locale: values.locale,
           preferredDate: values.preferredDate,
-          timeWindow: values.timeWindow,
+          preferredTime: values.preferredTime,
+          timeWindow: bookingTimeWindowOf(values.preferredTime),
           masterName: master?.name ?? null,
           services: chosen.map((service) => service.name),
         },

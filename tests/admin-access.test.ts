@@ -215,7 +215,7 @@ describe("invite and deactivate", () => {
     );
     const found = (await search.json()) as { messages: { Subject: string }[] };
     expect(found.messages.map((message) => message.Subject)).toContain(
-      "byismayilov idarə panelinə dəvət",
+      "byismayilov22 idarə panelinə dəvət",
     );
   });
 

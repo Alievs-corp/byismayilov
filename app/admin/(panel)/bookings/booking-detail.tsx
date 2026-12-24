@@ -37,7 +37,7 @@ import {
   bookingLocaleLabels,
   bookingStatuses,
   bookingStatusLabels,
-  bookingTimeWindowLabels,
+  bookingTimeLabel,
   type BookingRequestDetailDto,
   type BookingRequestServiceDto,
   type BookingStatus,
@@ -67,11 +67,11 @@ export function BookingDetail({ id, role }: { id: string; role: UserRole }) {
       <EmptyState
         action={
           <Button asChild variant="outline">
-            <Link href="/admin/bookings">{t("Qeydiyyatlara qayıt")}</Link>
+            <Link href="/admin/bookings">{t("Rezervasiyalara qayıt")}</Link>
           </Button>
         }
       >
-        {missing ? t("Qeydiyyat tapılmadı.") : t("Qeydiyyat yüklənmədi. Səhifəni yeniləyin.")}
+        {missing ? t("Rezervasiya tapılmadı.") : t("Rezervasiya yüklənmədi. Səhifəni yeniləyin.")}
       </EmptyState>
     );
   }
@@ -150,7 +150,7 @@ function BookingView({ booking, role }: { booking: BookingRequestDetailDto; role
     try {
       await deleteBooking(booking.id).unwrap();
       guard.release();
-      toast.success(t("Qeydiyyat silindi."));
+      toast.success(t("Rezervasiya silindi."));
       router.push("/admin/bookings");
       return true;
     } catch (error) {
@@ -176,7 +176,7 @@ function BookingView({ booking, role }: { booking: BookingRequestDetailDto; role
             <Button asChild variant="ghost" size="sm">
               <Link href="/admin/bookings">
                 <ArrowLeft strokeWidth={1.5} />
-                {t("Bütün qeydiyyatlar")}
+                {t("Bütün rezervasiyalar")}
               </Link>
             </Button>
             {booking.status === "new" ? (
@@ -224,7 +224,7 @@ function BookingView({ booking, role }: { booking: BookingRequestDetailDto; role
                   )}
                 </DetailRow>
                 <DetailRow label={t("Vaxt")}>
-                  {t.message(bookingTimeWindowLabels[booking.timeWindow])}
+                  {t.message(bookingTimeLabel(booking.preferredTime, booking.timeWindow))}
                 </DetailRow>
                 <DetailRow label={t("Usta")}>
                   {booking.masterName ? (
@@ -262,7 +262,7 @@ function BookingView({ booking, role }: { booking: BookingRequestDetailDto; role
                 </ul>
               ) : (
                 <p className="text-meta text-muted-foreground">
-                  {t("Qeydiyyat konkret xidmət seçilmədən göndərilib.")}
+                  {t("Rezervasiya konkret xidmət seçilmədən göndərilib.")}
                 </p>
               )}
             </FormSection>
@@ -273,7 +273,7 @@ function BookingView({ booking, role }: { booking: BookingRequestDetailDto; role
             <FormSection title={t("Status")}>
               <div className="flex flex-col gap-2">
                 <label htmlFor={`${noteId}-status`} className="text-meta font-medium">
-                  {t("Qeydiyyatın vəziyyəti")}
+                  {t("Rezervasiyanın vəziyyəti")}
                 </label>
                 <Select
                   value={booking.status}
@@ -355,9 +355,9 @@ function BookingView({ booking, role }: { booking: BookingRequestDetailDto; role
       <ConfirmDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        title={t("«{name}» qeydiyyatı silinsin?", { name: booking.name })}
+        title={t("«{name}» rezervasiyası silinsin?", { name: booking.name })}
         description={t(
-          "Qeydiyyat həmişəlik silinəcək. Spam və ya təkrar sorğular üçün istifadə edin.",
+          "Rezervasiya həmişəlik silinəcək. Spam və ya təkrar sorğular üçün istifadə edin.",
         )}
         confirmLabel={t("Sil")}
         destructive

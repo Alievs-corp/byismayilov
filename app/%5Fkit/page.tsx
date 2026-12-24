@@ -29,7 +29,7 @@ import {
 } from "@/components/site/form-styles";
 import { PageHeading } from "@/components/site/page-heading";
 import { SectionHead } from "@/components/site/section-head";
-import { BrandMark, Wordmark } from "@/components/site/wordmark";
+import { Wordmark } from "@/components/site/wordmark";
 import { defaultLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getFeaturedServices, type ServiceListItem } from "@/lib/public/services";
@@ -55,7 +55,7 @@ const colors = [
 ] as const;
 
 const type = [
-  ["text-display", "byismayilov", "font-display font-light"],
+  ["text-display", "byismayilov22", "font-display font-light"],
   ["text-hero", "SAÇ RƏNGLƏMƏ", "font-display uppercase"],
   ["text-h1", "Elməddin İsmayılov", "font-display"],
   ["text-h2", "Xidmətlər və qiymətlər", "font-display"],
@@ -65,7 +65,7 @@ const type = [
   ["text-base", "Xidməti və sizə rahat vaxtı seçin, salon sizinlə əlaqə saxlasın.", ""],
   ["text-small", "Hər xidmətin qiyməti və müddəti. Цена и длительность.", ""],
   ["text-label", "Xidmətlər · Ustalar · Əlaqə", "uppercase"],
-  ["text-button", "Onlayn qeydiyyat", "uppercase"],
+  ["text-button", "Onlayn rezervasiya", "uppercase"],
   ["text-micro", "Razılaşma ilə", ""],
 ] as const;
 
@@ -113,7 +113,7 @@ export default async function KitPage() {
     <>
       <PageHeading
         title="Design kit"
-        eyebrow="byismayilov"
+        eyebrow="byismayilov22"
         lead={<p>Tokens, type, components and ornaments of the public site. Dev only.</p>}
         breadcrumbs={[{ label: "Kit", href: "/_kit" }]}
         ornament={<Ornament name="hair-wave" width={{ base: 200, lg: 300 }} />}
@@ -150,11 +150,10 @@ export default async function KitPage() {
 
         <Block id="kit-brand" title="Wordmark and mark">
           <div className="flex flex-wrap items-center gap-10">
-            <Wordmark name="byismayilov" />
+            <Wordmark name="byismayilov22" />
             <span className="rounded-card bg-dark text-champagne px-6 py-4">
-              <Wordmark name="byismayilov" />
+              <Wordmark name="byismayilov22" />
             </span>
-            <BrandMark className="text-caramel size-12" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.svg" alt="" width={48} height={48} className="rounded-md" />
           </div>
@@ -163,7 +162,7 @@ export default async function KitPage() {
         <Block id="kit-buttons" title="Buttons and links">
           <div className="flex flex-wrap items-center gap-4">
             <a href="#kit-buttons" className={button()}>
-              Onlayn qeydiyyat
+              Onlayn rezervasiya
               <ArrowRightIcon size={20} className={buttonArrow} />
             </a>
             <a href="#kit-buttons" className={button({ variant: "outline" })}>
@@ -187,7 +186,7 @@ export default async function KitPage() {
           </div>
           <div className="rounded-card bg-dark mt-6 flex flex-wrap items-center gap-4 p-8">
             <a href="#kit-buttons" className={button({ variant: "light" })}>
-              Onlayn qeydiyyat
+              Onlayn rezervasiya
               <ArrowRightIcon size={20} className={buttonArrow} />
             </a>
             <a href="#kit-buttons" className={button({ variant: "ghost" })}>

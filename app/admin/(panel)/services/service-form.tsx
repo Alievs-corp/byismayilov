@@ -576,7 +576,7 @@ export function ServiceForm({
                       onDescriptionChange={(next) =>
                         form.setValue(`seoDescription.${locale}`, next, { shouldDirty: true })
                       }
-                      fallbackTitle={`${name?.[locale] || name?.az || ""} | byismayilov`}
+                      fallbackTitle={`${name?.[locale] || name?.az || ""} | byismayilov22`}
                       fallbackDescription={richTextToPlain(
                         (values.shortDescription?.[locale] ??
                           values.shortDescription?.az ??

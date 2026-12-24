@@ -31,7 +31,7 @@ function UnreadBadge() {
   const { data } = useGetUnreadBookingCountQuery(undefined, { pollingInterval: 60_000 });
   if (!data?.count) return null;
   return (
-    <SidebarMenuBadge aria-label={t("{count} oxunmamış qeydiyyat", { count: data.count })}>
+    <SidebarMenuBadge aria-label={t("{count} oxunmamış rezervasiya", { count: data.count })}>
       {data.count > 99 ? "99+" : data.count}
     </SidebarMenuBadge>
   );
@@ -74,7 +74,7 @@ export function AppSidebar({
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild size="lg" tooltip={t("İdarə paneli")}>
-              <Link href="/admin" aria-label={t("byismayilov idarə paneli")}>
+              <Link href="/admin" aria-label={t("byismayilov22 idarə paneli")}>
                 <AdminBrand />
               </Link>
             </SidebarMenuButton>

@@ -34,7 +34,7 @@ test("a visitor books online and the salon sees it in the admin inbox", async ({
   const masterName = (await masterOption.textContent())?.trim() ?? "";
   await master.selectOption({ index: 1 });
   await form.locator('input[name="preferredDate"]').fill(date);
-  await form.locator('input[name="timeWindow"][value="evening"]').check();
+  await form.locator('input[name="preferredTime"]').fill("18:30");
   await form.locator('textarea[name="message"]').fill(message);
   await form.locator('input[name="consent"]').check();
   await form.locator('button[type="submit"]').click();
@@ -67,7 +67,7 @@ test("a visitor books online and the salon sees it in the admin inbox", async ({
   await expect(page.getByText(message)).toBeVisible();
   if (masterName) await expect(page.getByText(masterName).first()).toBeVisible();
 
-  await page.getByLabel("Qeydiyyatın vəziyyəti").click();
+  await page.getByLabel("Rezervasiyanın vəziyyəti").click();
   await page.getByRole("option", { name: "Təsdiqlənib" }).click();
   await expect(page.getByText("Status: Təsdiqlənib.")).toBeVisible();
 

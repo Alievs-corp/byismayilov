@@ -1,8 +1,8 @@
 {
   "meta": {
-    "siteName": "byismayilov",
-    "description": "byismayilov beauty salon: services and prices, masters, our work and online booking.",
-    "homeTitle": "byismayilov: beauty salon"
+    "siteName": "byismayilov22",
+    "description": "byismayilov22 beauty salon: services and prices, masters, our work and online booking.",
+    "homeTitle": "byismayilov22: beauty salon"
   },
   "common": {
     "skipToContent": "Skip to content",
@@ -16,7 +16,6 @@
     "previous": "Previous",
     "next": "Next",
     "contact": "Contact",
-    "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },
   "hero": {
@@ -29,7 +28,7 @@
   },
   "contact": {
     "title": "Contact",
-    "description": "Address and phone of the byismayilov salon, its place on the map and online booking.",
+    "description": "Address and phone of the byismayilov22 salon, its place on the map and online booking.",
     "intro": "Call us, message us or book online.",
     "phone": "Phone",
     "email": "Email",
@@ -68,7 +67,7 @@
   },
   "services": {
     "title": "Services",
-    "description": "Services and prices at the byismayilov salon.",
+    "description": "Services and prices at the byismayilov22 salon.",
     "intro": "Every service by category, with its price and duration.",
     "empty": "Services will be added soon.",
     "other": "Other services",
@@ -82,7 +81,7 @@
     "gallery": "Photos",
     "categories": "Category",
     "masters": "Masters for this service",
-    "detailDescription": "{name} at the byismayilov salon. Price, duration and online booking.",
+    "detailDescription": "{name} at the byismayilov22 salon. Price, duration and online booking.",
     "jump": "Jump to a category",
     "bookService": "Book",
     "count": "{count} services",
@@ -93,7 +92,7 @@
   },
   "masters": {
     "title": "Masters",
-    "description": "The masters of the byismayilov salon and the services they do.",
+    "description": "The masters of the byismayilov22 salon and the services they do.",
     "empty": "Information about our masters will be added soon.",
     "services": "Services",
     "instagram": "Instagram",
@@ -103,7 +102,7 @@
   },
   "gallery": {
     "title": "Our work",
-    "description": "Photos and videos of work done at the byismayilov salon.",
+    "description": "Photos and videos of work done at the byismayilov22 salon.",
     "empty": "Our work will be added soon.",
     "all": "All",
     "filter": "By category",
@@ -123,7 +122,7 @@
   },
   "blog": {
     "title": "Blog",
-    "description": "Articles from the byismayilov salon: care, tips and news.",
+    "description": "Articles from the byismayilov22 salon: care, tips and news.",
     "read": "Read",
     "empty": "No articles yet.",
     "related": "More articles",
@@ -133,9 +132,16 @@
     "back": "All articles",
     "pageSuffix": "Page {page}"
   },
+  "tabs": {
+    "home": "Home",
+    "services": "Services",
+    "booking": "Book",
+    "gallery": "Work",
+    "contact": "Contact"
+  },
   "booking": {
     "title": "Book online",
-    "description": "Book a service at the byismayilov salon online: choose the service, the master and a time that suits you.",
+    "description": "Book a service at the byismayilov22 salon online: choose the service, the master and a time that suits you.",
     "intro": "Fill in the form and the salon will call you to confirm the time.",
     "name": "Full name",
     "phone": "Phone",
@@ -147,10 +153,6 @@
     "anyMaster": "No preference",
     "date": "Preferred date",
     "time": "Preferred time",
-    "timeAny": "No preference",
-    "timeMorning": "Morning",
-    "timeAfternoon": "Afternoon",
-    "timeEvening": "Evening",
     "message": "Message",
     "messagePlaceholder": "Any wishes or questions",
     "submit": "Send",
@@ -160,6 +162,7 @@
     "errorName": "Enter your name (at least 2 letters).",
     "errorPhone": "Enter the number as 050 123 45 67 or +994 50 123 45 67.",
     "errorDate": "Choose today or a later date.",
+    "errorTime": "Choose a time.",
     "errorServices": "You can choose up to 10 services.",
     "errorTooLong": "The text is too long.",
     "errorGeneric": "Sending failed. Try again a little later or call us.",

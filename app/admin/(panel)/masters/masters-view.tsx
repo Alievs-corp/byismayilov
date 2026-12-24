@@ -186,7 +186,7 @@ export function MastersView() {
       <PageHeader
         title={t("Ustalar")}
         description={t(
-          "Ustalar «Ustalar» səhifəsində və qeydiyyat formasında bu sırada göstərilir. Sürüşdürərək və ya kart menyusundan sıranı dəyişin.",
+          "Ustalar «Ustalar» səhifəsində və rezervasiya formasında bu sırada göstərilir. Sürüşdürərək və ya kart menyusundan sıranı dəyişin.",
         )}
         actions={
           <Button onClick={() => setEditing("new")}>
@@ -252,7 +252,7 @@ export function MastersView() {
         }}
         title={deleting ? t("«{name}» silinsin?", { name: text(deleting.name) }) : ""}
         description={t(
-          "Usta saytdan götürüləcək. Foto media kitabxanasında qalır, keçmiş qeydiyyatlarda adı saxlanılır.",
+          "Usta saytdan götürüləcək. Foto media kitabxanasında qalır, keçmiş rezervasiyalarda adı saxlanılır.",
         )}
         confirmLabel={t("Sil")}
         destructive
