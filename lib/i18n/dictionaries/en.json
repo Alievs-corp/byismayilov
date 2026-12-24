@@ -46,7 +46,7 @@
   "footer": {
     "contacts": "Contact",
     "followUs": "Follow us",
-    "rights": "All rights reserved.",
+    "rights": "© {year} Alievs Space LLC. All rights reserved.",
     "navigation": "Navigation",
     "tagline": "Natural looking colouring and fresh hair cutting."
   },

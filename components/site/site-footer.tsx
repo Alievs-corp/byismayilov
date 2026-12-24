@@ -48,7 +48,6 @@ export async function SiteFooter({ locale, dict }: { locale: Locale; dict: Dicti
   ]);
   const address = settings.address ? pickLocale(settings.address, locale) : null;
   const hours = settings.workingHours ? pickLocale(settings.workingHours, locale) : null;
-  const name = settings.legalName || dict.meta.siteName;
   const wordmark = dict.meta.siteName;
   const whatsapp = settings.whatsappNumber;
   const navigation = await Promise.all(
@@ -192,9 +191,11 @@ export async function SiteFooter({ locale, dict }: { locale: Locale; dict: Dicti
           ))}
         </p>
       </div>
-      <div className="border-t border-white/10">
-        <p className="text-on-dark-muted container-page py-5 text-small">
-          {"©"} {new Date().getFullYear()} {name}. {dict.footer.rights}
+      <div className="border-t border-white/10 py-2">
+        <p className="text-on-dark-muted container-page text-small">
+          <a href="https://alievsspace.com" target="_blank" rel="noopener" className={rowLink}>
+            {dict.footer.rights.replace("{year}", String(new Date().getFullYear()))}
+          </a>
         </p>
       </div>
     </footer>
