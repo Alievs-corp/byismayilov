@@ -206,6 +206,20 @@ compositor. Vocabulary, so sections do not all fade the same way:
   revealed at the page end; elements added later (filters, pagination, client
   renders) are picked up by a MutationObserver. Hidden states only apply with
   `:root[data-motion]` (set after hydration) on `screen`.
+- Hero film: the canvas always shows one frame at its own size, moved by the
+  camera motion measured between the frames (`lib/motion/film-warp.ts`), so the
+  picture follows every refresh instead of stepping from frame to frame. Two
+  frames are never blended; the neighbour frame only fills the edge a moved
+  frame leaves open. The film always comes to rest on a whole, unmoved frame.
+  Progress is measured from the sticky stage, never from `innerHeight`: a phone
+  hiding its address bar must not move the film.
+- A new film or a new encode runs `python scripts/hero-pace.py` first and
+  `python scripts/hero-motion.py <film folder> --write --version <n>` second.
+  The built-in manifest is cached for a year, so a changed manifest always gets
+  a new `version`.
+- Hover inside a group on the public site is `still:group-pointed:*`, never
+  `group-hover:*`: with `group-hover` Chrome restyles the whole page every time
+  a scroll starts or stops (`tests/hover-gate.test.ts`).
 - Continuous motion: only the booking band glow floats (`--motion-ambient`
   22s, transform only) and it pauses off screen.
 - Smooth scroll: Lenis (about 5 KB gzip, loaded after hydration as its own

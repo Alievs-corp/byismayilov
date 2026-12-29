@@ -8,7 +8,8 @@ type Entry = {
   target: number;
   current: number;
   scroll: number;
-  mode: "none" | "same" | "exact" | "nearest" | "proxy" | "blend";
+  mode: "none" | "same" | "exact" | "nearest" | "proxy" | "blend" | "warped";
+  drawn?: number;
   near: number | null;
   next?: number | null;
   alpha?: number;
@@ -123,9 +124,7 @@ function quantile(values: number[], q: number) {
 }
 
 function shownIndex(entry: Entry, previous: number | null): number | null {
-  if (entry.mode === "exact" || entry.mode === "nearest" || entry.mode === "proxy") {
-    return entry.near;
-  }
+  if (["exact", "nearest", "proxy", "warped"].includes(entry.mode)) return entry.near;
   if (entry.mode === "blend") return (entry.alpha ?? 0) < 0.5 ? entry.near : (entry.next ?? null);
   return previous;
 }
@@ -167,12 +166,13 @@ function analyse(entries: Entry[], slow: boolean) {
         dissolves += 1;
         if (entry.next != null && entry.near !== null && entry.next - entry.near > 1) bridges += 1;
       }
-      if (entry.warped) warped += 1;
+      if (entry.warped || entry.mode === "warped") warped += 1;
     }
     if (
       entry.mode === "exact" ||
       entry.mode === "nearest" ||
       entry.mode === "proxy" ||
+      entry.mode === "warped" ||
       (entry.mode === "same" && entry.next == null)
     ) {
       if (entry.near !== null) covered.add(entry.near);
@@ -198,6 +198,7 @@ function analyse(entries: Entry[], slow: boolean) {
       (entry.mode === previous.mode &&
         entry.near === previous.near &&
         entry.next === previous.next &&
+        Math.abs((entry.drawn ?? 0) - (previous.drawn ?? 0)) < 1e-3 &&
         Math.abs((entry.alpha ?? 0) - (previous.alpha ?? 0)) < 0.01);
     if (wanted !== Math.round(previous.current) && shown === before && shown !== wanted) {
       missedAdvances += 1;

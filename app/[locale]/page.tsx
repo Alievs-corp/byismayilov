@@ -236,7 +236,7 @@ async function BuiltInSection({
                   <span className="font-display text-h3">{post.title}</span>
                   <ArrowRightIcon
                     size={24}
-                    className="shrink-0 transition-transform duration-200 group-hover/post:translate-x-1"
+                    className="still:group-pointed/post:translate-x-1 shrink-0 transition-transform duration-200"
                   />
                 </Link>
               </li>

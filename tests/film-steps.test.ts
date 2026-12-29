@@ -1,10 +1,60 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
-import { filmSettle } from "@/lib/motion/film-steps";
+import { filmProgress, filmSettle, landOnFrame } from "@/lib/motion/film-steps";
 
 function run(settle: ReturnType<typeof filmSettle>, targets: number[], start = 0, interval = 16) {
   return targets.map((target, index) => settle.goal(target, start + index * interval));
 }
+
+describe("filmProgress", () => {
+  const box = { top: 100, height: 3500, stage: 700 };
+
+  it("runs from the top of the film to the moment the stage lets go", () => {
+    expect(filmProgress(0, box)).toBe(0);
+    expect(filmProgress(100, box)).toBe(0);
+    expect(filmProgress(1500, box)).toBe(0.5);
+    expect(filmProgress(2900, box)).toBe(1);
+    expect(filmProgress(9000, box)).toBe(1);
+  });
+
+  it("depends on the stage only, so a phone hiding its address bar cannot move the film", () => {
+    const player = readFileSync(
+      join(process.cwd(), "components/home/hero-film-player.tsx"),
+      "utf8",
+    );
+    const tick = player.slice(
+      player.indexOf("function filmAt("),
+      player.indexOf("function createCanvas"),
+    );
+    expect(tick).toContain("filmProgress(y, box)");
+    expect(tick).not.toMatch(/viewportHeight|innerHeight/);
+  });
+});
+
+describe("landOnFrame", () => {
+  it("leaves the film alone until the scroll is about to stop", () => {
+    expect(landOnFrame(100, 110.4, 334)).toBe(100);
+    expect(landOnFrame(108.9, 110.4, 334)).toBeCloseTo(108.9);
+  });
+
+  it("ends on a whole frame without a step after the scroll", () => {
+    expect(landOnFrame(110.4, 110.4, 334)).toBe(110);
+    expect(landOnFrame(110.6, 110.6, 334)).toBe(111);
+    expect(landOnFrame(333, 333, 334)).toBe(333);
+  });
+
+  it.each([110.49, 110.5, 110.02])("never runs backwards on the way to %d", (final) => {
+    let last = Number.NEGATIVE_INFINITY;
+    for (let target = 105; target <= final; target += 0.01) {
+      const goal = landOnFrame(target, final, 334);
+      expect(goal).toBeGreaterThanOrEqual(last);
+      last = goal;
+    }
+  });
+});
 
 describe("filmSettle", () => {
   it("follows the target while it moves", () => {

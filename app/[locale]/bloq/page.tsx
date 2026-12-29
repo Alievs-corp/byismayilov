@@ -139,7 +139,7 @@ export default async function BlogPage({ searchParams }: PageProps<"/[locale]/bl
                         <Link
                           href={post.href}
                           prefetch={false}
-                          className="decoration-1 underline-offset-4 group-hover/card:underline after:absolute after:inset-0"
+                          className="still:group-pointed/card:underline decoration-1 underline-offset-4 after:absolute after:inset-0"
                         >
                           {post.title}
                         </Link>

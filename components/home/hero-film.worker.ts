@@ -1,6 +1,4 @@
-type Size = { width: number; height: number };
-
-type InitMessage = { type: "init"; frames: string[]; decode: Size | null };
+type InitMessage = { type: "init"; frames: string[]; decoders: number };
 
 type InMessage =
   | InitMessage
@@ -13,7 +11,6 @@ type InMessage =
       span: number;
       received: number;
     }
-  | { type: "resize"; decode: Size | null; generation: number }
   | { type: "visibility"; hidden: boolean };
 
 type Scope = {
@@ -26,10 +23,10 @@ const scope = globalThis as unknown as Scope;
 const passes = [8, 4, 2, 1];
 const leadStrides = [4, 2, 1];
 const maxFetches = 4;
-const maxDecodes = 4;
 const denseLead = 6;
 const denseFetchMs = 300;
 const leadFactor = 3;
+const maxAttempts = 3;
 
 let config: InitMessage | null = null;
 let blobs: (Blob | null)[] = [];
@@ -43,13 +40,14 @@ let direction = 1;
 let span = 0;
 let velocity = 0;
 let fetchMs = 400;
-let generation = 0;
 let paused = false;
 let bytes = 0;
 let loaded = 0;
 let failed = false;
 let decodedAny = false;
 let failures = 0;
+const attempts = new Map<number, number>();
+let uploader: OffscreenCanvas | null = null;
 
 function leadOrder(): number[] {
   if (!config) return [];
@@ -72,8 +70,16 @@ function leadOrder(): number[] {
   return order;
 }
 
+function usable(index: number) {
+  return (attempts.get(index) ?? 0) < maxAttempts;
+}
+
+function countFailure(index: number) {
+  attempts.set(index, (attempts.get(index) ?? 0) + 1);
+}
+
 function needsFetch(index: number) {
-  return !blobs[index] && !fetching.has(index);
+  return !blobs[index] && !fetching.has(index) && usable(index);
 }
 
 function nextToFetch(): number | null {
@@ -112,7 +118,10 @@ function pump() {
       .then((response) => (response.ok ? response.blob() : null))
       .then((blob) => {
         fetching.delete(index);
-        if (!blob) return;
+        if (!blob) {
+          countFailure(index);
+          return;
+        }
         blobs[index] = blob;
         bytes += blob.size;
         loaded += 1;
@@ -122,6 +131,7 @@ function pump() {
       })
       .catch(() => {
         fetching.delete(index);
+        countFailure(index);
       })
       .finally(pump);
   }
@@ -130,46 +140,37 @@ function pump() {
 
 function nextToDecode(): number | null {
   for (const index of wanted) {
-    if (blobs[index] && !decoding.has(index)) return index;
+    if (blobs[index] && !decoding.has(index) && usable(index)) return index;
   }
   return null;
 }
 
 function upload(bitmap: ImageBitmap): ImageBitmap {
   if (typeof OffscreenCanvas === "undefined") return bitmap;
-  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-  const context = canvas.getContext("2d", { alpha: false });
+  uploader ??= new OffscreenCanvas(bitmap.width, bitmap.height);
+  if (uploader.width !== bitmap.width) uploader.width = bitmap.width;
+  if (uploader.height !== bitmap.height) uploader.height = bitmap.height;
+  const context = uploader.getContext("2d", { alpha: false });
   if (!context) return bitmap;
   context.drawImage(bitmap, 0, 0);
   bitmap.close();
-  return canvas.transferToImageBitmap();
-}
-
-function decodeOptions(size: Size | null): ImageBitmapOptions | undefined {
-  return size
-    ? { resizeWidth: size.width, resizeHeight: size.height, resizeQuality: "medium" }
-    : undefined;
+  return uploader.transferToImageBitmap();
 }
 
 function schedule() {
   if (!config || paused || failed) return;
-  while (decoding.size < maxDecodes) {
+  while (decoding.size < config.decoders) {
     const index = nextToDecode();
     if (index === null) return;
     const blob = blobs[index];
     if (!blob) return;
     decoding.add(index);
     const started = performance.now();
-    const jobGeneration = generation;
-    void createImageBitmap(blob, decodeOptions(config.decode))
+    void createImageBitmap(blob)
       .then(upload)
       .then((bitmap) => {
         decoding.delete(index);
         decodedAny = true;
-        if (jobGeneration !== generation) {
-          bitmap.close();
-          return;
-        }
         inTransit.set(index, posted);
         posted += 1;
         wanted = wanted.filter((frame) => frame !== index);
@@ -177,7 +178,6 @@ function schedule() {
           {
             type: "frame",
             index,
-            generation: jobGeneration,
             decodeMs: performance.now() - started,
             bitmap,
           },
@@ -186,6 +186,7 @@ function schedule() {
       })
       .catch(() => {
         decoding.delete(index);
+        countFailure(index);
         failures += 1;
         if (!decodedAny && failures >= 2) {
           failed = true;
@@ -216,13 +217,6 @@ scope.onmessage = (event) => {
       pump();
       break;
     }
-    case "resize":
-      if (!config) return;
-      config = { ...config, decode: message.decode };
-      generation = message.generation;
-      inTransit.clear();
-      schedule();
-      break;
     case "visibility":
       paused = message.hidden;
       if (!paused) pump();

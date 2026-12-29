@@ -2,8 +2,18 @@
 
 import { useEffect } from "react";
 
-import { filmSettle } from "@/lib/motion/film-steps";
-import { downloadedPlan, filmWindow, nearestFrame } from "@/lib/motion/film-window";
+import { drawGate } from "@/lib/motion/draw-gate";
+import { filmProgress, filmSettle, landOnFrame } from "@/lib/motion/film-steps";
+import {
+  covers,
+  identity,
+  place,
+  travel,
+  type Rect,
+  type Size,
+  type Step,
+} from "@/lib/motion/film-warp";
+import { downloadedPlan, filmRate, filmWindow, nearestFrame } from "@/lib/motion/film-window";
 import {
   clamp,
   documentTop,
@@ -25,15 +35,12 @@ export type HeroChapter = {
   placement: "top" | "bottom";
 };
 
-type Size = { width: number; height: number };
-
-type Frame = { bitmap: ImageBitmap; generation: number };
+type Motion = { steps: Step[] | null; pace: number[] | null };
 
 type FrameMessage =
   | {
       type: "frame";
       index: number;
-      generation: number;
       decodeMs: number;
       bitmap: ImageBitmap;
     }
@@ -42,9 +49,15 @@ type FrameMessage =
 
 type NetworkInformation = { saveData?: boolean; effectiveType?: string };
 
-type Paint = { mode: "none" | "same" | "exact" | "nearest"; near: number | null };
+type Paint = { mode: "none" | "same" | "exact" | "warped"; near: number | null };
 
-type TraceEntry = Paint & { at: number; target: number; current: number; scroll: number };
+type TraceEntry = Paint & {
+  at: number;
+  target: number;
+  current: number;
+  drawn: number;
+  scroll: number;
+};
 
 const memoryBudget = { wide: 192e6, desktop: 192e6, mobile: 96e6, lowMemory: 64e6 };
 const minFrames = 12;
@@ -55,9 +68,13 @@ const ctaFade = 0.12;
 const underPanel = 0.35;
 const maxPixelRatio = 2;
 const wideThreshold = 1.08;
-const nativeDecode = 0.5;
+const maxWarp = 4;
+const decoders = 2;
 const settled = 0.002;
 const velocityTau = 120;
+const arrived = 0.02;
+const restTau = 120;
+const nativeRange = 0.07;
 
 function constrained() {
   const nav = navigator as Navigator & { connection?: NetworkInformation; deviceMemory?: number };
@@ -95,24 +112,42 @@ function afterLoad(start: () => void) {
   };
 }
 
-async function loadPace(url: string, count: number): Promise<number[] | null> {
-  const response = await fetch(url, { priority: "low" } as RequestInit);
-  if (!response.ok) return null;
-  const data = (await response.json()) as { pace?: unknown };
-  const pace = data.pace;
-  const valid =
-    Array.isArray(pace) &&
-    pace.length === count &&
-    pace.every(
-      (value, index, list) =>
-        typeof value === "number" && (index === 0 || value >= (list[index - 1] as number)),
-    );
-  return valid ? (pace as number[]) : null;
+function isStep(value: unknown): value is Step {
+  return (
+    Array.isArray(value) &&
+    value.length === 3 &&
+    value.every((part) => typeof part === "number" && Number.isFinite(part)) &&
+    (value[0] as number) > 0
+  );
 }
 
-function sameSize(first: Size | null, second: Size | null) {
-  if (!first || !second) return first === second;
-  return first.width === second.width && first.height === second.height;
+function readSteps(value: unknown, count: number): Step[] | null {
+  return Array.isArray(value) && value.length === count - 1 && value.every(isStep) ? value : null;
+}
+
+function readPace(value: unknown, count: number): number[] | null {
+  const valid =
+    Array.isArray(value) &&
+    value.length === count &&
+    value.every(
+      (part, index, list) =>
+        typeof part === "number" && (index === 0 || part >= (list[index - 1] as number)),
+    );
+  return valid ? (value as number[]) : null;
+}
+
+async function loadMotion(url: string, count: number, portrait: boolean): Promise<Motion | null> {
+  const response = await fetch(url, { priority: "low" } as RequestInit);
+  if (!response.ok) return null;
+  const data = (await response.json()) as {
+    motion?: unknown;
+    mobileMotion?: unknown;
+    pace?: unknown;
+  };
+  return {
+    steps: readSteps(portrait ? data.mobileMotion : data.motion, count),
+    pace: readPace(data.pace, count),
+  };
 }
 
 function runFilm(
@@ -158,17 +193,19 @@ function runFilm(
   const tierName = tier === tiers.wide ? "wide" : tier === tiers.mobile ? "mobile" : "desktop";
   const budgetBytes = lowMemory ? memoryBudget.lowMemory : memoryBudget[tierName];
   const count = tier.count;
+  const capacity = clamp(
+    Math.floor(budgetBytes / (tier.width * tier.height * 4)),
+    minFrames,
+    maxFrames,
+  );
 
-  const box = { top: 0, height: 0, filmEnd: 1, shift: 0 };
+  const box = { top: 0, height: 0, stage: 1, filmEnd: 1, shift: 0 };
   let canvas: HTMLCanvasElement | null = null;
   let context: CanvasRenderingContext2D | null = null;
   let canvasSize: Size = { width: 0, height: 0 };
-  let decodeSize: Size | null = null;
-  let capacity = minFrames;
-  let generation = 0;
-  const frames = new Map<number, Frame>();
+  const frames = new Map<number, ImageBitmap>();
   let worker: Worker | null = null;
-  let pace: number[] | null = null;
+  let motion: Motion | null = null;
   let current = 0;
   let drawnAt = Number.NaN;
   let drawnFrame: number | null = null;
@@ -180,14 +217,17 @@ function runFilm(
   let plan: number[] = [];
   let stride = 1;
   let received = 0;
+  let decodeMs = 16;
   const downloaded = new Uint8Array(count);
   let downloadedVersion = 0;
   let planSpan = { from: 0, to: 0 };
   let posterHidden = false;
   let pinActive = false;
+  let gliding = false;
   const written = { a: Number.NaN, cta: Number.NaN, top: Number.NaN, bottom: Number.NaN };
   const stats = { drawMs: [] as number[], decodeMs: [] as number[] };
   const settle = filmSettle({ count });
+  const drawDue = drawGate();
   let trace: TraceEntry[] | null = null;
   let painted: Paint = { mode: "none", near: null };
 
@@ -196,36 +236,24 @@ function runFilm(
   function measureBox() {
     box.top = documentTop(section);
     box.height = section.offsetHeight;
-    const viewport = window.innerHeight;
-    const range = Math.max(box.height - viewport, 1);
+    box.stage = stage?.offsetHeight ?? window.innerHeight;
+    const range = Math.max(box.height - box.stage, 1);
     const spacerHeight = spacer?.offsetHeight ?? 0;
-    box.filmEnd = clamp((spacerHeight + underPanel * viewport) / range, 0.05, 1);
+    box.filmEnd = clamp((spacerHeight + underPanel * box.stage) / range, 0.05, 1);
     box.shift = window.innerWidth * 0.08;
   }
 
-  function sizes() {
+  function sizeOfCanvas(): Size {
     const ratio = Math.min(pixelRatio, tier.width / coverWidth(tier));
-    const width = Math.round(slot!.clientWidth * ratio);
-    const height = Math.round(slot!.clientHeight * ratio);
-    const scale = Math.min(Math.max(width / tier.width, height / tier.height), 1);
-    const decode =
-      scale >= nativeDecode
-        ? null
-        : {
-            width: Math.max(width, Math.round(tier.width * scale)),
-            height: Math.max(height, Math.round(tier.height * scale)),
-          };
-    const bitmap = decode ?? { width: tier.width, height: tier.height };
-    const frames = Math.floor(budgetBytes / (bitmap.width * bitmap.height * 4));
     return {
-      canvas: { width, height },
-      decode,
-      capacity: clamp(frames, minFrames, maxFrames),
+      width: Math.round(slot!.clientWidth * ratio),
+      height: Math.round(slot!.clientHeight * ratio),
     };
   }
 
   function frameAt(film: number) {
     const linear = film * (count - 1);
+    const pace = motion?.pace;
     if (!pace) return linear;
     let low = 0;
     let high = pace.length - 1;
@@ -251,25 +279,34 @@ function runFilm(
       .sort((a, b) => cost(b) - cost(a));
     for (const index of spare) {
       if (frames.size <= capacity) break;
-      frames.get(index)?.bitmap.close();
+      frames.get(index)?.close();
       frames.delete(index);
     }
   }
 
   function request(force: boolean) {
     if (!worker) return;
-    const next = filmWindow({ position: current, velocity, direction, count, capacity });
-    const key = `${next.order[0]}:${next.stride}:${direction}:${generation}:${downloadedVersion}`;
+    const next = filmWindow({
+      position: current,
+      velocity,
+      direction,
+      count,
+      capacity,
+      rate: filmRate(decodeMs, decoders),
+      previousStride: stride,
+      held: (index) => frames.has(index),
+    });
+    const resting = velocity === 0;
+    const key = `${next.order[0]}:${next.stride}:${direction}:${resting}:${downloadedVersion}`;
     if (!force && key === planKey) return;
     planKey = key;
     planSpan = { from: Math.min(...next.order) - 8, to: Math.max(...next.order) + 8 };
     plan = downloadedPlan(next.order, (index) => downloaded[index] === 1, current);
     stride = next.stride;
     evict();
-    const missing = plan.filter((index) => frames.get(index)?.generation !== generation);
     worker.postMessage({
       type: "want",
-      frames: missing,
+      frames: plan.filter((index) => !frames.has(index)),
       position: next.order[0] ?? Math.round(current),
       direction,
       velocity,
@@ -278,41 +315,64 @@ function runFilm(
     });
   }
 
-  function draw(bitmap: ImageBitmap) {
+  function draw(bitmap: ImageBitmap, rect: Rect) {
     if (!context) return;
-    let scale = Math.max(canvasSize.width / bitmap.width, canvasSize.height / bitmap.height);
-    if (Math.abs(scale - 1) < 0.01) scale = 1;
-    const width = Math.round(bitmap.width * scale);
-    const height = Math.round(bitmap.height * scale);
-    context.drawImage(
-      bitmap,
-      Math.round((canvasSize.width - width) / 2),
-      Math.round((canvasSize.height - height) / 2),
-      width,
-      height,
-    );
+    const ratio = rect.width / bitmap.width;
+    const nativeSize = Math.abs(ratio - 1) < nativeRange;
+    context.imageSmoothingEnabled = !nativeSize;
+    if (!nativeSize) context.imageSmoothingQuality = ratio > 1 || ratio < 0.75 ? "high" : "low";
+    context.drawImage(bitmap, rect.x, rect.y, rect.width, rect.height);
+  }
+
+  function warpFrom(index: number, position: number) {
+    const reach = clamp(position, index - maxWarp, index + maxWarp);
+    return Math.abs(reach - index) < settled
+      ? identity
+      : travel(motion?.steps ?? null, index, reach);
+  }
+
+  function frameAcross(index: number, position: number) {
+    let best: number | null = null;
+    for (const other of frames.keys()) {
+      if (other === index || other > position === index > position) continue;
+      if (best === null || Math.abs(other - position) < Math.abs(best - position)) best = other;
+    }
+    return best !== null && Math.abs(best - position) <= maxWarp ? best : null;
+  }
+
+  function paint(index: number, position: number) {
+    const bitmap = frames.get(index);
+    if (!bitmap) return;
+    const warp = warpFrom(index, position);
+    let rect = place(bitmap, canvasSize, warp, false);
+    if (!covers(rect, canvasSize)) {
+      const across = frameAcross(index, position);
+      const backdrop = across === null ? undefined : frames.get(across);
+      if (across !== null && backdrop) {
+        draw(backdrop, place(backdrop, canvasSize, warpFrom(across, position), true));
+      } else {
+        rect = place(bitmap, canvasSize, warp, true);
+      }
+    }
+    draw(bitmap, rect);
+    painted = { mode: warp === identity ? "exact" : "warped", near: index };
   }
 
   function render(position: number) {
     if (!context || !canvas) return;
+    if (!dirty && Math.abs(position - drawnAt) < settled) {
+      painted = { mode: "same", near: drawnFrame };
+      return;
+    }
     const index = nearestFrame(frames.keys(), position, drawnFrame);
     if (index === null) {
       painted = { mode: "none", near: null };
       return;
     }
-    const mode = index === Math.round(position) ? "exact" : "nearest";
-    if (!dirty && index === drawnFrame) {
-      painted = { mode: "same", near: index };
-      drawnAt = position;
-      return;
-    }
-    const frame = frames.get(index);
-    if (!frame) return;
     const started = performance.now();
-    draw(frame.bitmap);
+    paint(index, position);
     stats.drawMs.push(performance.now() - started);
     if (stats.drawMs.length > 2000) stats.drawMs.splice(0, 1000);
-    painted = { mode, near: index };
     drawnFrame = index;
     drawnAt = position;
     dirty = false;
@@ -373,10 +433,28 @@ function runFilm(
     if (Math.abs(moved) > 1e-4) direction = moved > 0 ? 1 : -1;
   }
 
-  function tick(_time: number, dt: number) {
-    const { y, viewportHeight } = readScroll();
-    const progress = clamp((y - box.top) / Math.max(box.height - viewportHeight, 1));
-    const film = clamp(progress / box.filmEnd);
+  function filmAt(y: number) {
+    return clamp(filmProgress(y, box) / box.filmEnd);
+  }
+
+  function goalFor(linear: number) {
+    const lenis = smoothScroller();
+    if (lenis?.isScrolling) gliding = lenis.isScrolling === "smooth";
+    if (!lenis || !gliding) return settle.goal(linear, performance.now());
+    return landOnFrame(linear, frameAt(filmAt(lenis.targetScroll)), count);
+  }
+
+  function follow(target: number, dt: number) {
+    const drift = target === settle.resting && Math.abs(target - current) < 1;
+    current += (target - current) * (1 - Math.exp(-dt / (drift ? restTau : tau)));
+    const close = Number.isInteger(target) ? arrived : settled;
+    if (Math.abs(target - current) < close) current = target;
+  }
+
+  function tick(time: number, dt: number) {
+    const { y } = readScroll();
+    const progress = filmProgress(y, box);
+    const film = filmAt(y);
     const pinned = progress > 0 && progress < 1;
     if (pinned !== pinActive) {
       pinActive = pinned;
@@ -385,41 +463,36 @@ function runFilm(
     choreograph(film);
     const linear = frameAt(film);
     track(linear, dt);
-    const target = settle.goal(linear, performance.now());
-    current += (target - current) * (1 - Math.exp(-dt / tau));
-    if (Math.abs(target - current) < settled) current = target;
+    follow(goalFor(linear), dt);
     request(false);
-    render(current);
-    trace?.push({ ...painted, at: performance.now(), target: linear, current, scroll: y });
-  }
-
-  function prepareContext() {
-    if (!context) return;
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = "high";
+    if (drawDue(time)) render(current);
+    trace?.push({
+      ...painted,
+      at: performance.now(),
+      target: linear,
+      current,
+      drawn: drawnAt,
+      scroll: y,
+    });
   }
 
   function createCanvas() {
-    const next = sizes();
-    canvasSize = next.canvas;
-    decodeSize = next.decode;
-    capacity = next.capacity;
+    canvasSize = sizeOfCanvas();
     canvas = document.createElement("canvas");
     canvas.width = canvasSize.width;
     canvas.height = canvasSize.height;
     canvas.setAttribute("aria-hidden", "true");
     context = canvas.getContext("2d", { alpha: false });
-    prepareContext();
     slot!.append(canvas);
   }
 
   function startWorker() {
     createCanvas();
     if (motionUrl) {
-      void loadPace(motionUrl, count)
+      void loadMotion(motionUrl, count, tierName === "mobile")
         .then((loaded) => {
           if (!loaded) return;
-          pace = loaded;
+          motion = loaded;
           dirty = true;
         })
         .catch(() => undefined);
@@ -441,23 +514,17 @@ function runFilm(
         return;
       }
       received += 1;
-      if (message.generation !== generation) {
-        message.bitmap.close();
-        return;
-      }
+      decodeMs += (message.decodeMs - decodeMs) * 0.1;
       stats.decodeMs.push(message.decodeMs);
       if (stats.decodeMs.length > 2000) stats.decodeMs.splice(0, 1000);
-      frames.get(message.index)?.bitmap.close();
-      frames.set(message.index, { bitmap: message.bitmap, generation });
+      frames.get(message.index)?.close();
+      frames.set(message.index, message.bitmap);
       evict();
       if (!frames.has(message.index)) return;
       const shown = drawnFrame === null ? Number.POSITIVE_INFINITY : Math.abs(drawnFrame - current);
-      if (message.index === drawnFrame || Math.abs(message.index - current) < shown) {
-        dirty = true;
-        render(current);
-      }
+      if (Math.abs(message.index - current) < Math.max(shown, 1)) dirty = true;
     };
-    worker.postMessage({ type: "init", frames: frameUrls(tier), decode: decodeSize });
+    worker.postMessage({ type: "init", frames: frameUrls(tier), decoders });
     request(true);
   }
 
@@ -466,21 +533,12 @@ function runFilm(
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
       if (!canvas || !worker) return;
-      const next = sizes();
-      if (next.canvas.width === canvasSize.width && next.canvas.height === canvasSize.height)
-        return;
-      canvasSize = next.canvas;
+      const next = sizeOfCanvas();
+      if (next.width === canvasSize.width && next.height === canvasSize.height) return;
+      canvasSize = next;
       canvas.width = canvasSize.width;
       canvas.height = canvasSize.height;
-      prepareContext();
       dirty = true;
-      if (!sameSize(next.decode, decodeSize)) {
-        decodeSize = next.decode;
-        capacity = next.capacity;
-        generation += 1;
-        worker.postMessage({ type: "resize", decode: decodeSize, generation });
-        request(true);
-      }
       render(current);
     }, 200);
   }
@@ -512,7 +570,7 @@ function runFilm(
     },
     frames: () => {
       let bytes = 0;
-      for (const frame of frames.values()) bytes += frame.bitmap.width * frame.bitmap.height * 4;
+      for (const bitmap of frames.values()) bytes += bitmap.width * bitmap.height * 4;
       return {
         window: frames.size,
         capacity,
@@ -520,9 +578,9 @@ function runFilm(
         velocity: Math.round(velocity),
         megabytes: Math.round(bytes / 1e5) / 10,
         budgetMegabytes: budgetBytes / 1e6,
-        decode: decodeSize,
         canvas: canvasSize,
-        pace: Boolean(pace),
+        motion: Boolean(motion?.steps),
+        pace: Boolean(motion?.pace),
       };
     },
   };
@@ -537,7 +595,7 @@ function runFilm(
     document.removeEventListener("visibilitychange", onVisibility);
     worker?.terminate();
     worker = null;
-    for (const frame of frames.values()) frame.bitmap.close();
+    for (const bitmap of frames.values()) bitmap.close();
     frames.clear();
     canvas?.remove();
     poster?.removeAttribute("data-hidden");

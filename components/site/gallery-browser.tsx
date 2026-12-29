@@ -123,7 +123,7 @@ function Tile({
           ) : (
             <span
               aria-hidden="true"
-              className="text-ink absolute top-3 right-3 inline-flex size-11 items-center justify-center rounded-full bg-white/90 opacity-0 transition-opacity duration-200 group-focus-within/card:opacity-100 group-hover/card:opacity-100 [@media(hover:none)]:opacity-100"
+              className="text-ink still:group-pointed/card:opacity-100 absolute top-3 right-3 inline-flex size-11 items-center justify-center rounded-full bg-white/90 opacity-0 transition-opacity duration-200 group-focus-within/card:opacity-100 [@media(hover:none)]:opacity-100"
             >
               <Maximize4Icon size={20} />
             </span>

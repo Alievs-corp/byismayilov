@@ -6,3 +6,4 @@ drizzle/
 next-env.d.ts
 .playwright-mcp/
 assets/fonts/
+public/hero/**/manifest.json
