@@ -1,0 +1,154 @@
+# Production stack for Coolify (Docker Compose build pack). Local development uses
+# docker-compose.yml.
+#
+# Domains are set in Coolify: the site on "app" (port 3000) and object storage on
+# "storage" (port 9000). PostgreSQL is never published. Media is stored on this server,
+# in the storage volume, and the app streams it through /media/<key>; the browser only
+# uses the storage domain for signed uploads from the admin.
+#
+# SERVICE_* values are Coolify magic variables: Coolify generates each one once, keeps it
+# across deployments, and nobody has to create or copy them.
+#
+# Optional variables in Coolify: SITE_URL, STORAGE_PUBLIC_URL, OWNER_EMAIL, OWNER_NAME,
+# BOOKING_NOTIFY_EMAIL and SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM.
+# Without SMTP the booking requests are still stored and listed in the admin.
+
+services:
+  app:
+    build:
+      context: .
+      target: runner
+      args:
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL:-https://byismayilov22.com}
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_SITE_URL: ${SITE_URL:-https://byismayilov22.com}
+      BETTER_AUTH_URL: ${SITE_URL:-https://byismayilov22.com}
+      BETTER_AUTH_SECRET: ${SERVICE_BASE64_64_AUTH}
+      DATABASE_URL: postgres://byismayilov:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/byismayilov
+      S3_ENDPOINT: http://storage:9000
+      S3_PUBLIC_ENDPOINT: ${STORAGE_PUBLIC_URL:-https://s3.byismayilov22.com}
+      S3_REGION: eu-central
+      S3_BUCKET: byismayilov
+      S3_ACCESS_KEY_ID: ${SERVICE_USER_STORAGE}
+      S3_SECRET_ACCESS_KEY: ${SERVICE_PASSWORD_64_STORAGE}
+      SMTP_HOST: ${SMTP_HOST:-mail.invalid}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-unset}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-unset}
+      SMTP_FROM: ${SMTP_FROM:-byismayilov <no-reply@byismayilov22.com>}
+      BOOKING_NOTIFY_EMAIL: ${BOOKING_NOTIFY_EMAIL:-no-reply@byismayilov22.com}
+    depends_on:
+      tools:
+        condition: service_healthy
+
+  # Applies migrations, the base seed, the bucket and its upload rule, and prepares the
+  # owner account on every deployment; then stays up so scripts can be run in it.
+  tools:
+    build:
+      context: .
+      target: tools
+    restart: on-failure:3
+    environment:
+      BETTER_AUTH_URL: ${SITE_URL:-https://byismayilov22.com}
+      BETTER_AUTH_SECRET: ${SERVICE_BASE64_64_AUTH}
+      DATABASE_URL: postgres://byismayilov:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/byismayilov
+      S3_ENDPOINT: http://storage:9000
+      S3_REGION: eu-central
+      S3_BUCKET: byismayilov
+      S3_ACCESS_KEY_ID: ${SERVICE_USER_STORAGE}
+      S3_SECRET_ACCESS_KEY: ${SERVICE_PASSWORD_64_STORAGE}
+      OWNER_EMAIL: ${OWNER_EMAIL:-}
+      OWNER_NAME: ${OWNER_NAME:-byismayilov}
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        node_modules/.bin/tsx scripts/migrate.mts
+        node_modules/.bin/tsx scripts/seed.mts
+        node_modules/.bin/tsx scripts/storage-cors.mts
+        node_modules/.bin/tsx scripts/create-owner.mts --if-passwordless
+        touch /tmp/ready
+        exec sleep infinity
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+    depends_on:
+      postgres:
+        condition: service_healthy
+      storage:
+        condition: service_started
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: byismayilov
+      POSTGRES_USER: byismayilov
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+    volumes:
+      - byismayilov-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U byismayilov -d byismayilov"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  storage:
+    image: rustfs/rustfs:1.0.3
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${SERVICE_USER_STORAGE}
+      RUSTFS_SECRET_KEY: ${SERVICE_PASSWORD_64_STORAGE}
+      RUSTFS_CONSOLE_ENABLE: "false"
+    volumes:
+      - byismayilov-media:/data
+
+  # Nightly pg_dump (custom format) into the db-backups volume, once at start and then
+  # every day at 23:00 UTC, keeping 14 days. Coolify's storage backup copies that volume
+  # and the media volume off the server.
+  # Restore: pg_restore --clean --if-exists -d byismayilov /backups/byismayilov-<time>.dump
+  db-backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGUSER: byismayilov
+      PGDATABASE: byismayilov
+      PGPASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+    volumes:
+      - byismayilov-db-backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -u
+        dump() {
+          name="byismayilov-$$(date -u +%Y%m%dT%H%M%SZ).dump"
+          if pg_dump --format=custom --file="/backups/.$$name.tmp"; then
+            mv "/backups/.$$name.tmp" "/backups/$$name"
+            echo "db-backup: wrote $$name ($$(du -h "/backups/$$name" | cut -f1))"
+          else
+            rm -f "/backups/.$$name.tmp"
+            echo "db-backup: pg_dump FAILED" >&2
+          fi
+          find /backups -name 'byismayilov-*.dump' -mtime +14 -delete
+        }
+        dump
+        while true; do
+          now=$$(date -u +%s)
+          next=$$(date -u -d "$$(date -u +%Y-%m-%d) 23:00:00" +%s)
+          [ "$$next" -le "$$now" ] && next=$$((next + 86400))
+          sleep $$((next - now))
+          dump
+        done
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  byismayilov-postgres:
+  byismayilov-media:
+  byismayilov-db-backups:

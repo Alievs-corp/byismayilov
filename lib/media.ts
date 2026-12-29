@@ -12,17 +12,25 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { serverEnv } from "./env.server";
 
 let client: S3Client | undefined;
+let browserClient: S3Client | undefined;
 
-function s3(): S3Client {
-  if (client) return client;
+function createClient(endpoint: string): S3Client {
   const env = serverEnv();
-  client = new S3Client({
-    endpoint: env.S3_ENDPOINT,
+  return new S3Client({
+    endpoint,
     region: env.S3_REGION,
     forcePathStyle: true,
     credentials: { accessKeyId: env.S3_ACCESS_KEY_ID, secretAccessKey: env.S3_SECRET_ACCESS_KEY },
   });
-  return client;
+}
+
+function s3(): S3Client {
+  return (client ??= createClient(serverEnv().S3_ENDPOINT));
+}
+
+function browserS3(): S3Client {
+  const { S3_ENDPOINT, S3_PUBLIC_ENDPOINT } = serverEnv();
+  return (browserClient ??= createClient(S3_PUBLIC_ENDPOINT ?? S3_ENDPOINT));
 }
 
 export type MediaObject =
@@ -78,7 +86,7 @@ export async function presignUpload(
   size: number,
 ): Promise<string> {
   return getSignedUrl(
-    s3(),
+    browserS3(),
     new PutObjectCommand({
       Bucket: serverEnv().S3_BUCKET,
       Key: key,

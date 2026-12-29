@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { eq } from "drizzle-orm";
 import { NextRequest } from "next/server";
@@ -11,7 +14,7 @@ import ru from "@/lib/i18n/dictionaries/ru.json";
 import { localeHeader } from "@/lib/i18n/request-locale";
 import { publicPathExists } from "@/lib/public/exists";
 import { getHero } from "@/lib/public/home";
-import { heroFilmManifestKey } from "@/lib/validation/hero-films";
+import { heroFilmFrameName, heroFilmManifestKey } from "@/lib/validation/hero-films";
 import { proxy } from "@/proxy";
 
 import { testRun } from "./support/admin";
@@ -146,6 +149,37 @@ describe("hero film with three tiers", () => {
       poster: { src: `/media/${prefix}/poster-desktop.jpg`, width: 1920, height: 1080 },
       mobilePoster: { src: `/media/${prefix}/poster-mobile.jpg`, width: 540, height: 960 },
     });
+  });
+});
+
+describe("built-in hero film", () => {
+  it("plays the film shipped with the code when no film is selected", async () => {
+    const [row] = await getDb()
+      .select({ hero: settings.hero })
+      .from(settings)
+      .where(eq(settings.id, 1));
+    const selected = row?.hero;
+    if (!selected) throw new Error("The hero record is missing");
+    await getDb()
+      .update(settings)
+      .set({ hero: { ...selected, filmId: null } })
+      .where(eq(settings.id, 1));
+    try {
+      const film = (await getHero("az"))?.film;
+      expect(film?.firstFrame).toBe("/hero/salon-walkthrough/v3/desktop/0001.webp");
+      expect(film?.tiers.mobile?.frames).toBe("/hero/salon-walkthrough/v3/mobile/{frame}.webp");
+      expect(film?.motion).toBe("/hero/salon-walkthrough/v3/manifest.json");
+      const files = [film?.poster?.src, film?.mobilePoster?.src, film?.motion];
+      for (const tier of [film?.tiers.desktop, film?.tiers.mobile]) {
+        if (!tier) throw new Error("A tier is missing");
+        for (let index = 0; index < tier.count; index += 1) {
+          files.push(tier.frames.replace("{frame}", heroFilmFrameName(index)));
+        }
+      }
+      expect(files.filter((file) => !file || !existsSync(join("public", file)))).toEqual([]);
+    } finally {
+      await getDb().update(settings).set({ hero: selected }).where(eq(settings.id, 1));
+    }
   });
 });
 

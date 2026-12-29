@@ -107,5 +107,5 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|media/).*)"],
+  matcher: ["/((?!_next/|media/|hero/).*)"],
 };

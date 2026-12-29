@@ -33,11 +33,15 @@ const nextConfig: NextConfig = {
     ];
     return [
       { source: "/:path*", headers: security },
+      {
+        source: "/hero/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
       { source: "/admin/:path*", headers: noindex },
       { source: "/api/:path*", headers: noindex },
       { source: "/md/:path*", headers: noindex },
       {
-        source: "/((?!_next/|api/|admin/|media/|og/|md/).*)",
+        source: "/((?!_next/|api/|admin/|media/|hero/|og/|md/).*)",
         headers: [{ key: "Link", value: '</llms.txt>; rel="describedby"; type="text/plain"' }],
       },
     ];

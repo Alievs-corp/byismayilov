@@ -25,7 +25,7 @@ is otherwise correct.
 | State / data | Redux Toolkit + RTK Query (admin panel, client-side forms)                          |
 | Database     | PostgreSQL + Drizzle ORM, migrations in `drizzle/`                                  |
 | Auth         | Better Auth (email + password, admin roles)                                         |
-| Media        | S3-compatible object storage (Hetzner), served through `next/image` and `/media/*`  |
+| Media        | S3-compatible storage on the production server (RustFS), served via `/media/*`      |
 | i18n         | `az` (default, no prefix), `ru`, `en` on the public site and in the admin           |
 | Validation   | zod, shared between route handlers and forms                                        |
 | Tests        | Vitest (unit and integration against compose services), Playwright (end-to-end)     |
@@ -246,7 +246,7 @@ pnpm dev                        # http://localhost:3030/admin
 | `pnpm db:seed:demo`             | Adds `[placeholder]` demo content for local development; refuses to run in production     |
 | `pnpm db:studio`                | Drizzle Studio                                                                            |
 | `pnpm auth:owner`               | Creates or promotes an owner and prints a set-password link                               |
-| `pnpm storage:cors [origin]`    | Lets the browser upload to the bucket from the app origin                                 |
+| `pnpm storage:cors [origin]`    | Creates the bucket if missing and lets the browser upload from the app origin             |
 | `pnpm hero:upload`              | Uploads a hero film frame sequence to the bucket and registers it                         |
 | `pnpm hero:perf`                | Hero film playback on a running build: freezes, skips, blends, proxies, sharpness         |
 | `python scripts/hero-pace.py`   | Hero film pace from frame sharpness and motion; soft turns take less scroll               |
@@ -323,11 +323,22 @@ never loses the request. The admin inbox (`/admin/bookings`) lists the newest
 first, filters by status, unread and preferred date, and the sidebar shows the
 unread count. Opening a request marks it seen.
 
-Hero films are frame sequences stored once in the bucket under
+The home hero plays the salon film shipped with the code in
+`public/hero/salon-walkthrough/v3` whenever no film is selected in the admin.
+Uploaded films are frame sequences stored once in the bucket under
 `hero_films.key_prefix`, named `0001.webp`, `0002.webp`, … (see
 `heroFilmFrameKey` in `lib/validation/hero-films.ts`). The home hero record in
-`settings.hero` points to one film by id; `getHero()` in `lib/public/home.ts`
+`settings.hero` points to one by id; `getHero()` in `lib/public/home.ts`
 returns the frame URL pattern, count, size and poster.
+
+### Production
+
+`docker-compose.prod.yml` is the Coolify resource on the salon's server:
+`app` (site), `tools` (migrations, base seed, bucket and owner account on every
+deployment), PostgreSQL, RustFS object storage and a nightly `pg_dump`. Domains
+are set in Coolify, the site on `app` and uploads on `storage`
+(`S3_PUBLIC_ENDPOINT`); secrets are Coolify magic variables. Merging to `main`
+deploys.
 
 Admin: `lib/auth` is Better Auth (roles `owner` and `editor`, no public sign
 up). `proxy.ts` turns away requests to `/admin/*` and `/api/admin/*` without a
