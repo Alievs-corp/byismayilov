@@ -22,7 +22,7 @@ export const button = cva(
 );
 
 export const buttonArrow =
-  "shrink-0 transition-transform duration-200 ease-standard group-hover/button:translate-x-1 group-focus-visible/button:translate-x-1";
+  "shrink-0 transition-transform duration-200 ease-standard still:group-pointed/button:translate-x-1 group-focus-visible/button:translate-x-1";
 
 export type ButtonVariant = VariantProps<typeof button>["variant"];
 

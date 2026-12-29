@@ -19,6 +19,22 @@
   }
 }
 
+/* group-hover would put the .lenis-scrolling gate inside :is(... *), and then Chrome restyles
+   every element of the page whenever a scroll starts or stops. Use still:group-pointed. */
+@custom-variant pointed {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
+@custom-variant still {
+  :where(:root:not(.lenis-scrolling)) & {
+    @slot;
+  }
+}
+
 .site-main {
   position: relative;
   z-index: 1;

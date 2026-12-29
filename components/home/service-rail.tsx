@@ -58,7 +58,7 @@ export function ServiceCard({
         </div>
         <span
           aria-hidden="true"
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white transition-transform duration-200 ease-standard group-hover/card:translate-x-1"
+          className="still:group-pointed/card:translate-x-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white transition-transform duration-200 ease-standard"
         >
           <ArrowRightIcon size={20} />
         </span>

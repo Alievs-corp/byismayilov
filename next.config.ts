@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   skipTrailingSlashRedirect: true,
   experimental: { globalNotFound: true },
+  typescript: { ignoreBuildErrors: process.env.TYPES_CHECKED_IN_CI === "1" },
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [60, 75],

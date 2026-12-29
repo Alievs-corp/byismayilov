@@ -137,7 +137,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/bloq/[sl
         >
           <ArrowLeftIcon
             size={16}
-            className="transition-transform duration-200 group-hover/link:-translate-x-1"
+            className="still:group-pointed/link:-translate-x-1 transition-transform duration-200"
           />
           {dict.blog.back}
         </Link>

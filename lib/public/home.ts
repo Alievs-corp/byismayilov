@@ -172,7 +172,7 @@ function toHeroFilm(
 function builtInFilm(): HeroFilm {
   const manifest = heroFilmManifestSchema.parse(builtInManifest);
   const { width, height, count } = manifest.tiers.desktop;
-  return toHeroFilm(
+  const film = toHeroFilm(
     {
       keyPrefix: builtInPrefix,
       format: manifest.format,
@@ -184,6 +184,7 @@ function builtInFilm(): HeroFilm {
     null,
     (key) => `/${key}`,
   );
+  return { ...film, motion: film.motion && `${film.motion}?v=${manifest.version}` };
 }
 
 export async function getHero(locale: Locale): Promise<HomeHero | null> {

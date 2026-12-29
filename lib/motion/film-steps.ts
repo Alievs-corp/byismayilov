@@ -1,3 +1,19 @@
+export type FilmBox = { top: number; height: number; stage: number };
+
+export function filmProgress(y: number, box: FilmBox) {
+  const progress = (y - box.top) / Math.max(box.height - box.stage, 1);
+  return Math.min(Math.max(progress, 0), 1);
+}
+
+const landingFrames = 1.5;
+
+export function landOnFrame(target: number, final: number, count: number) {
+  const frame = Math.min(Math.max(Math.round(final), 0), count - 1);
+  const left = Math.min(Math.abs(final - target) / landingFrames, 1);
+  const pull = 1 - left * left * (3 - 2 * left);
+  return target + (frame - final) * pull;
+}
+
 export type FilmSettleOptions = {
   count: number;
   restDelay?: number;
