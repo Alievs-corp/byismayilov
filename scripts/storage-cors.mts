@@ -1,6 +1,15 @@
 import "dotenv/config";
 
-import { GetBucketCorsCommand, PutBucketCorsCommand, S3Client } from "@aws-sdk/client-s3";
+import { setTimeout as wait } from "node:timers/promises";
+
+import {
+  CreateBucketCommand,
+  GetBucketCorsCommand,
+  HeadBucketCommand,
+  PutBucketCorsCommand,
+  S3Client,
+  S3ServiceException,
+} from "@aws-sdk/client-s3";
 import { z } from "zod";
 
 const env = z
@@ -23,6 +32,24 @@ const client = new S3Client({
   credentials: { accessKeyId: env.S3_ACCESS_KEY_ID, secretAccessKey: env.S3_SECRET_ACCESS_KEY },
 });
 
+async function ensureBucket(): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await client.send(new HeadBucketCommand({ Bucket: env.S3_BUCKET }));
+      return;
+    } catch (error) {
+      if (error instanceof S3ServiceException && error.$metadata.httpStatusCode === 404) {
+        await client.send(new CreateBucketCommand({ Bucket: env.S3_BUCKET }));
+        console.log(`Bucket ${env.S3_BUCKET} created`);
+        return;
+      }
+      if (attempt >= 30) throw error;
+      await wait(2000);
+    }
+  }
+}
+
+await ensureBucket();
 await client.send(
   new PutBucketCorsCommand({
     Bucket: env.S3_BUCKET,
