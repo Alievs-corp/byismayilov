@@ -28,6 +28,7 @@ import {
 import { isCustomSection, normalizeHomeSections } from "@/lib/validation/home-sections";
 
 import { imageColumns, toPublicImage, type PublicImage } from "./images";
+import builtInManifest from "@/public/hero/salon-walkthrough/v3/manifest.json";
 
 export type HomeVideo = {
   src: string;
@@ -90,6 +91,8 @@ export type HomeHero = {
 
 const postLimit = 3;
 
+const builtInPrefix = "hero/salon-walkthrough/v3";
+
 function internalHref(href: string | null, locale: Locale): string | null {
   if (!href) return null;
   return href.startsWith("/") ? localePath(locale, href) : href;
@@ -106,17 +109,21 @@ async function readFilmManifest(prefix: string): Promise<HeroFilmManifest | null
   }
 }
 
-type FilmRow = typeof heroFilms.$inferSelect;
+type FilmRow = Pick<
+  typeof heroFilms.$inferSelect,
+  "keyPrefix" | "format" | "frameCount" | "frameWidth" | "frameHeight"
+>;
 
 function toHeroFilm(
   film: FilmRow,
   manifest: HeroFilmManifest | null,
   poster: PublicImage | null,
+  url: (key: string) => string = routes.media,
 ): HeroFilm {
   const prefix = film.keyPrefix;
   const format = manifest?.format ?? film.format;
   const pattern = (tier?: HeroFilmTier) =>
-    routes.media(`${tier ? `${prefix}/${tier}` : prefix}/{frame}.${format}`);
+    url(`${tier ? `${prefix}/${tier}` : prefix}/{frame}.${format}`);
   const desktop: HeroFilmTierFrames = manifest
     ? { ...manifest.tiers.desktop, frames: pattern("desktop") }
     : {
@@ -137,15 +144,15 @@ function toHeroFilm(
     width: desktop.width,
     height: desktop.height,
     format,
-    firstFrame: routes.media(heroFilmFrameKey(prefix, 0, format, manifest ? "desktop" : undefined)),
+    firstFrame: url(heroFilmFrameKey(prefix, 0, format, manifest ? "desktop" : undefined)),
     framePattern: desktop.frames,
     tiers: { desktop, mobile, wide },
-    motion: manifest?.motion?.length ? routes.media(heroFilmManifestKey(prefix)) : null,
+    motion: manifest?.motion?.length ? url(heroFilmManifestKey(prefix)) : null,
     poster:
       poster ??
       (desktopPoster
         ? {
-            src: routes.media(desktopPoster.key),
+            src: url(desktopPoster.key),
             width: desktopPoster.width,
             height: desktopPoster.height,
             alt: "",
@@ -154,12 +161,29 @@ function toHeroFilm(
         : null),
     mobilePoster: mobilePoster
       ? {
-          src: routes.media(mobilePoster.key),
+          src: url(mobilePoster.key),
           width: mobilePoster.width,
           height: mobilePoster.height,
         }
       : null,
   };
+}
+
+function builtInFilm(): HeroFilm {
+  const manifest = heroFilmManifestSchema.parse(builtInManifest);
+  const { width, height, count } = manifest.tiers.desktop;
+  return toHeroFilm(
+    {
+      keyPrefix: builtInPrefix,
+      format: manifest.format,
+      frameCount: count,
+      frameWidth: width,
+      frameHeight: height,
+    },
+    manifest,
+    null,
+    (key) => `/${key}`,
+  );
 }
 
 export async function getHero(locale: Locale): Promise<HomeHero | null> {
@@ -189,7 +213,7 @@ export async function getHero(locale: Locale): Promise<HomeHero | null> {
     cta: label && href ? { label, href } : null,
     film: film
       ? toHeroFilm(film.film, manifest, toPublicImage(film.poster, locale, headline))
-      : null,
+      : builtInFilm(),
   };
 }
 

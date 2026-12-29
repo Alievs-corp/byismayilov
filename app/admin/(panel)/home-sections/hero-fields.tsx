@@ -145,7 +145,7 @@ export function HeroFields({ films }: { films: HeroFilmOptionDto[] }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={noFilm}>{t("Filmsiz")}</SelectItem>
+                <SelectItem value={noFilm}>{t("Saytın öz filmi")}</SelectItem>
                 {films.map((film) => (
                   <SelectItem key={film.id} value={film.id}>
                     {t("{name} · {count} kadr", { name: film.name, count: film.frameCount })}
