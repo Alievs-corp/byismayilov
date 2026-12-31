@@ -326,7 +326,7 @@ first, filters by status, unread and preferred date, and the sidebar shows the
 unread count. Opening a request marks it seen.
 
 The home hero shows the 3D salon shipped with the code in
-`public/hero/salon-scene/v1` whenever no film is selected in the admin. It is
+`public/hero/salon-scene/v2` whenever no film is selected in the admin. It is
 modelled and lit offline in Blender by the scripts in `scripts/hero-scene`
 (see its `README.md`) and drawn live with three.js
 (`components/home/salon-player.tsx`, `salon-scene.ts`), so scrolling moves a

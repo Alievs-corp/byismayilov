@@ -168,7 +168,7 @@ describe("built-in salon scene", () => {
       const hero = await getHero("az");
       expect(hero?.film).toBeNull();
       const scene = hero?.scene;
-      expect(scene?.base).toBe("/hero/salon-scene/v1");
+      expect(scene?.base).toBe("/hero/salon-scene/v2");
       const files = [`${scene?.base}/scene.json`, scene?.poster.src, scene?.mobilePoster.src];
       expect(files.filter((file) => !file || !existsSync(join("public", file)))).toEqual([]);
     } finally {

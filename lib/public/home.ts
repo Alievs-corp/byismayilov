@@ -93,7 +93,7 @@ export type HomeHero = {
 
 const postLimit = 3;
 
-const sceneBase = "/hero/salon-scene/v1";
+const sceneBase = "/hero/salon-scene/v2";
 
 const salonScene: HeroScene = {
   base: sceneBase,

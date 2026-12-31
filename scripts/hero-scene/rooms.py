@@ -206,8 +206,8 @@ def reception(chance):
     span((-5.4, -0.9, 0), (-5.2, HALL_START, top), "wall-beige")
     span((0.35, -3.4, 0), (3.2, -2.05, top - 0.12), "wall-beige", 0.004, 1)
     sign = place(1.75, -1.78, 0, -168)
-    box((0, 0, 1.3), (0.5, 0.05, 2.6), "sign-lit", 0, 1, sign)
-    text("BY ISMAYILOV", 0.47, 0.012, "ink", sign @ place(0, -0.035, 1.28, 0, 90) @ Matrix.Rotation(math.radians(90), 4, "Z"))
+    box((0, 0, 1.3), (0.42, 0.05, 2.6), "sign-lit", 0, 1, sign)
+    text("BY ISMAYILOV", 0.342, 0.012, "ink", sign @ place(0, -0.035, 1.6, 0, 90) @ Matrix.Rotation(math.radians(90), 4, "Z"))
     for offset, kind in ((1.52, "mirror"), (0.36, "shelf"), (-0.8, "mirror")):
         reception_arch(offset, kind, chance)
     beige_chair(2.25, 1.42, 100)

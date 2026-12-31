@@ -7,9 +7,9 @@ import { describe, expect, it } from "vitest";
 import { qualityGovernor } from "@/lib/motion/quality";
 import { verticalFov } from "@/lib/motion/salon-lens";
 import { spline } from "@/lib/motion/spline";
-import file from "@/public/hero/salon-scene/v1/scene.json";
+import file from "@/public/hero/salon-scene/v2/scene.json";
 
-const folder = join(process.cwd(), "public/hero/salon-scene/v1");
+const folder = join(process.cwd(), "public/hero/salon-scene/v2");
 const widths = { position: 3, normal: 3, tile: 2, light: 2, colour: 3 };
 const materials = file.materials as Record<
   string,
