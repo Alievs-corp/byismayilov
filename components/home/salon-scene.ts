@@ -79,7 +79,8 @@ export type SalonScene = {
 };
 
 const widths: Record<StreamName, number> = { position: 3, normal: 3, tile: 2, light: 2, colour: 3 };
-const warmUpStep = 6;
+const warmUpStep = 3;
+const longestTaskMs = 6;
 const mirrorScale = { fine: 0.5, coarse: 0.34 };
 const neonGlow = { centre: [-11.44, 2.27, -23.11] as Triple, width: 2.6, height: 1.184 };
 
@@ -145,6 +146,15 @@ async function readTexture(url: string, signal: AbortSignal) {
 
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
+function breather() {
+  let since = performance.now();
+  return async () => {
+    if (performance.now() - since < longestTaskMs) return;
+    await pause();
+    since = performance.now();
+  };
+}
+
 function toGeometry(group: SceneGroup, bytes: Uint8Array) {
   const geometry = new BufferGeometry();
   for (const [name, offset] of Object.entries(group.streams) as [StreamName, number][]) {
@@ -197,10 +207,13 @@ export async function createSalonScene({
     antialias: true,
     alpha: false,
     stencil: false,
+    failIfMajorPerformanceCaveat: true,
     powerPreference: "high-performance",
   });
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.outputColorSpace = LinearSRGBColorSpace;
   renderer.setClearColor(new Color("#d9d2cd"));
+  await pause();
   const anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), coarse ? 4 : 8);
   for (const [name, texture] of textures) {
     const repeats = name.startsWith("map-");
@@ -220,6 +233,7 @@ export async function createSalonScene({
   };
 
   const root = new Group();
+  const breathe = breather();
   const floors: Mesh[] = [];
   const materials: ShaderMaterial[] = [];
 
@@ -275,7 +289,7 @@ export async function createSalonScene({
     return material;
   }
 
-  for (const [index, group] of file.groups.entries()) {
+  for (const group of file.groups) {
     const spec = file.materials[group.material] ?? {};
     const mesh = new Mesh(toGeometry(group, bytes), toMaterial(group, spec));
     mesh.position.set(...group.low);
@@ -284,7 +298,7 @@ export async function createSalonScene({
     mesh.matrixAutoUpdate = false;
     root.add(mesh);
     if (spec.floor) floors.push(mesh);
-    if (index % 12 === 11) await pause();
+    await breathe();
   }
   const glow = new Mesh(
     new PlaneGeometry(neonGlow.width, neonGlow.height),
@@ -396,6 +410,11 @@ export async function createSalonScene({
       signal.throwIfAborted();
     }
     pose(0);
+    for (const mesh of root.children) {
+      renderer.compile(mesh, camera, scene);
+      await breathe();
+      signal.throwIfAborted();
+    }
     await renderer.compileAsync(scene, camera);
     signal.throwIfAborted();
     await warmUp();
