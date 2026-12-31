@@ -248,7 +248,8 @@ pnpm dev                        # http://localhost:3030/admin
 | `pnpm auth:owner`               | Creates or promotes an owner and prints a set-password link                               |
 | `pnpm storage:cors [origin]`    | Creates the bucket if missing and lets the browser upload from the app origin             |
 | `pnpm hero:upload`              | Uploads a hero film frame sequence to the bucket and registers it                         |
-| `pnpm hero:perf`                | Hero film playback on a running build: freezes, skips, blends, proxies, sharpness         |
+| `pnpm hero:perf`                | Uploaded film playback on a running build: freezes, skips, blends, proxies, sharpness     |
+| `pnpm hero:scene`               | 3D salon hero on a running build: frame times at 1x and 4x CPU, screenshots, posters      |
 | `python scripts/hero-pace.py`   | Hero film pace from frame sharpness and motion; soft turns take less scroll               |
 | `python scripts/hero-motion.py` | Camera motion between hero film frames, written to the manifest; run after hero-pace.py   |
 | `pnpm db:seed:local-media`      | Local only: real salon photos from `LOCAL_MEDIA_DIR` into gallery, master and covers      |
@@ -284,7 +285,7 @@ demo content and creates its own owner account (`e2e/global-setup.ts`).
 | `app/api/admin/**`                | Admin route handlers, each wrapped in `adminRoute()`                                                                                    |
 | `app/api/booking-requests`        | Public booking endpoint (honeypot, rate limit, emails the salon)                                                                        |
 | `components/site`                 | Public components                                                                                                                       |
-| `components/home`                 | Hero film (player, worker) and home sections                                                                                            |
+| `components/home`                 | 3D salon hero, uploaded hero film and home sections                                                                                     |
 | `components/admin`                | Admin building blocks (see below)                                                                                                       |
 | `components/ui`                   | shadcn/ui primitives                                                                                                                    |
 | `components/icons`                | Inline SVG icon components for the public site                                                                                          |
@@ -324,8 +325,13 @@ never loses the request. The admin inbox (`/admin/bookings`) lists the newest
 first, filters by status, unread and preferred date, and the sidebar shows the
 unread count. Opening a request marks it seen.
 
-The home hero plays the salon film shipped with the code in
-`public/hero/salon-walkthrough/v3` whenever no film is selected in the admin.
+The home hero shows the 3D salon shipped with the code in
+`public/hero/salon-scene/v2` whenever no film is selected in the admin. It is
+modelled and lit offline in Blender by the scripts in `scripts/hero-scene`
+(see its `README.md`) and drawn live with three.js
+(`components/home/salon-player.tsx`, `salon-scene.ts`), so scrolling moves a
+camera and never swaps frames. The files are cached for a year: a changed scene
+goes into a new version folder.
 Uploaded films are frame sequences stored once in the bucket under
 `hero_films.key_prefix`, named `0001.webp`, `0002.webp`, … (see
 `heroFilmFrameKey` in `lib/validation/hero-films.ts`). The home hero record in

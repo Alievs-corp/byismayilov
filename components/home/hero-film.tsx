@@ -7,6 +7,7 @@ import { button, buttonArrow } from "@/components/site/button";
 import type { HomeHero } from "@/lib/public/home";
 
 import { HeroFilmPlayer, type HeroChapter } from "./hero-film-player";
+import { SalonPlayer } from "./salon-player";
 
 const charWidth = 0.56;
 
@@ -35,9 +36,9 @@ function titleSize(text: string): string {
 }
 
 function Poster({ hero }: { hero: HomeHero }) {
-  const film = hero.film;
-  const poster = film?.poster;
-  if (!film || !poster) return null;
+  const source = hero.film ?? hero.scene;
+  const poster = source?.poster;
+  if (!source || !poster) return null;
   const common = {
     alt: poster.alt || hero.headline,
     sizes: "100vw",
@@ -47,18 +48,21 @@ function Poster({ hero }: { hero: HomeHero }) {
   const {
     props: { srcSet: desktop, ...desktopRest },
   } = getImageProps({ ...common, src: poster.src, width: poster.width, height: poster.height });
-  const mobile = film.mobilePoster
+  const mobile = source.mobilePoster
     ? getImageProps({
         ...common,
-        src: film.mobilePoster.src,
-        width: film.mobilePoster.width,
-        height: film.mobilePoster.height,
+        src: source.mobilePoster.src,
+        width: source.mobilePoster.width,
+        height: source.mobilePoster.height,
       }).props
     : null;
   const img = mobile ?? { ...desktopRest, srcSet: desktop };
+  const media = hero.film
+    ? "(min-width: 1024px)"
+    : "(min-width: 1024px) and (min-aspect-ratio: 1/1)";
   return (
     <picture>
-      {mobile ? <source media="(min-width: 1024px)" srcSet={desktop} sizes="100vw" /> : null}
+      {mobile ? <source media={media} srcSet={desktop} sizes="100vw" /> : null}
       <img {...img} alt={img.alt} data-hero-poster="" className="hero-poster" />
     </picture>
   );
@@ -77,12 +81,12 @@ export function HeroFilm({
 }) {
   const [groupA, groupB] = splitHeadline(hero.headline);
   const fontSize = titleSize(hero.headline);
-  const film = hero.film;
+  const { film, scene } = hero;
 
   return (
     <section
       data-hero-film=""
-      data-hero-static={staticOnly || !film ? "" : undefined}
+      data-hero-static={staticOnly || (!film && !scene) ? "" : undefined}
       aria-labelledby="hero-title"
       className="hero-film bg-dark-deep text-white"
     >
@@ -147,6 +151,7 @@ export function HeroFilm({
           motion={film.motion}
         />
       ) : null}
+      {scene && !film && !staticOnly ? <SalonPlayer base={scene.base} /> : null}
     </section>
   );
 }

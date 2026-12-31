@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { covers, identity, place, travel, type Step } from "@/lib/motion/film-warp";
-import { heroFilmManifestSchema } from "@/lib/validation/hero-films";
-import builtInManifest from "@/public/hero/salon-walkthrough/v3/manifest.json";
 
 const pan: Step[] = Array.from({ length: 10 }, () => [1, 0.05, 0]);
 const dolly: Step[] = Array.from({ length: 10 }, () => [1.02, 0, 0]);
@@ -48,27 +46,5 @@ describe("place", () => {
     for (const warp of [travel(pan, 2, 4), travel(pan, 4, 2), travel(dolly, 5, 3)]) {
       expect(covers(place(frame, canvas, warp, true), canvas)).toBe(true);
     }
-  });
-});
-
-describe("built-in film", () => {
-  const manifest = heroFilmManifestSchema.parse(builtInManifest);
-
-  it("carries the measured camera motion of both tiers", () => {
-    for (const [steps, tier] of [
-      [manifest.motion, manifest.tiers.desktop],
-      [manifest.mobileMotion, manifest.tiers.mobile],
-    ] as const) {
-      expect(steps).toHaveLength((tier?.count ?? 0) - 1);
-      const moving = steps?.filter(([scale, x]) => Math.abs(scale - 1) + Math.abs(x) > 1e-3);
-      expect(moving?.length).toBeGreaterThan(250);
-    }
-  });
-
-  it("spends the whole scroll on the film and never runs backwards", () => {
-    const pace = manifest.pace ?? [];
-    expect(pace[0]).toBe(0);
-    expect(pace.at(-1)).toBeCloseTo(manifest.tiers.desktop.count - 1, 2);
-    expect(pace.every((value, index) => index === 0 || value > (pace[index - 1] ?? 0))).toBe(true);
   });
 });
