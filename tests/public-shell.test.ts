@@ -14,7 +14,7 @@ import ru from "@/lib/i18n/dictionaries/ru.json";
 import { localeHeader } from "@/lib/i18n/request-locale";
 import { publicPathExists } from "@/lib/public/exists";
 import { getHero } from "@/lib/public/home";
-import { heroFilmFrameName, heroFilmManifestKey } from "@/lib/validation/hero-films";
+import { heroFilmManifestKey } from "@/lib/validation/hero-films";
 import { proxy } from "@/proxy";
 
 import { testRun } from "./support/admin";
@@ -152,8 +152,8 @@ describe("hero film with three tiers", () => {
   });
 });
 
-describe("built-in hero film", () => {
-  it("plays the film shipped with the code when no film is selected", async () => {
+describe("built-in salon scene", () => {
+  it("shows the scene shipped with the code when no film is selected", async () => {
     const [row] = await getDb()
       .select({ hero: settings.hero })
       .from(settings)
@@ -165,19 +165,12 @@ describe("built-in hero film", () => {
       .set({ hero: { ...selected, filmId: null } })
       .where(eq(settings.id, 1));
     try {
-      const film = (await getHero("az"))?.film;
-      expect(film?.firstFrame).toBe("/hero/salon-walkthrough/v3/desktop/0001.webp");
-      expect(film?.tiers.mobile?.frames).toBe("/hero/salon-walkthrough/v3/mobile/{frame}.webp");
-      expect(film?.motion).toBe("/hero/salon-walkthrough/v3/manifest.json?v=4");
-      const files = [film?.poster?.src, film?.mobilePoster?.src, film?.motion];
-      for (const tier of [film?.tiers.desktop, film?.tiers.mobile]) {
-        if (!tier) throw new Error("A tier is missing");
-        for (let index = 0; index < tier.count; index += 1) {
-          files.push(tier.frames.replace("{frame}", heroFilmFrameName(index)));
-        }
-      }
-      const onDisk = (file: string) => existsSync(join("public", file.replace(/\?.*$/, "")));
-      expect(files.filter((file) => !file || !onDisk(file))).toEqual([]);
+      const hero = await getHero("az");
+      expect(hero?.film).toBeNull();
+      const scene = hero?.scene;
+      expect(scene?.base).toBe("/hero/salon-scene/v1");
+      const files = [`${scene?.base}/scene.json`, scene?.poster.src, scene?.mobilePoster.src];
+      expect(files.filter((file) => !file || !existsSync(join("public", file)))).toEqual([]);
     } finally {
       await getDb().update(settings).set({ hero: selected }).where(eq(settings.id, 1));
     }

@@ -206,7 +206,14 @@ compositor. Vocabulary, so sections do not all fade the same way:
   revealed at the page end; elements added later (filters, pagination, client
   renders) are picked up by a MutationObserver. Hidden states only apply with
   `:root[data-motion]` (set after hydration) on `screen`.
-- Hero film: the canvas always shows one frame at its own size, moved by the
+- 3D salon hero: one continuous camera path (`scripts/hero-scene/camera.json`)
+  drawn live, so every refresh shows its own picture. The camera follows the
+  scroll with a short, frame-rate independent ease and stops drawing when it
+  rests. All light is baked; nothing in the scene is lit at run time. When a
+  device cannot keep up, the resolution drops, never the frame rate. The poster
+  is the first view of the same scene, so the hand-over is invisible; reduced
+  motion, Save-Data, weak devices and a lost WebGL context keep the poster.
+- Uploaded hero film: the canvas always shows one frame at its own size, moved by the
   camera motion measured between the frames (`lib/motion/film-warp.ts`), so the
   picture follows every refresh instead of stepping from frame to frame. Two
   frames are never blended; the neighbour frame only fills the edge a moved
@@ -215,8 +222,6 @@ compositor. Vocabulary, so sections do not all fade the same way:
   hiding its address bar must not move the film.
 - A new film or a new encode runs `python scripts/hero-pace.py` first and
   `python scripts/hero-motion.py <film folder> --write --version <n>` second.
-  The built-in manifest is cached for a year, so a changed manifest always gets
-  a new `version`.
 - Hover inside a group on the public site is `still:group-pointed:*`, never
   `group-hover:*`: with `group-hover` Chrome restyles the whole page every time
   a scroll starts or stops (`tests/hover-gate.test.ts`).

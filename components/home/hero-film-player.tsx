@@ -14,6 +14,7 @@ import {
   type Step,
 } from "@/lib/motion/film-warp";
 import { downloadedPlan, filmRate, filmWindow, nearestFrame } from "@/lib/motion/film-window";
+import { heroCopy } from "@/lib/motion/hero-copy";
 import {
   clamp,
   documentTop,
@@ -63,8 +64,6 @@ const memoryBudget = { wide: 192e6, desktop: 192e6, mobile: 96e6, lowMemory: 64e
 const minFrames = 12;
 const maxFrames = 48;
 
-const headlineFade = 0.18;
-const ctaFade = 0.12;
 const underPanel = 0.35;
 const maxPixelRatio = 2;
 const wideThreshold = 1.08;
@@ -163,19 +162,8 @@ function runFilm(
   const spacer = section.querySelector<HTMLElement>(".hero-spacer");
   const slot = section.querySelector<HTMLElement>("[data-hero-canvas]");
   const poster = section.querySelector<HTMLElement>("[data-hero-poster]");
-  const groupA = section.querySelector<HTMLElement>("[data-hero-a]");
-  const groupB = section.querySelector<HTMLElement>("[data-hero-b]");
-  const cta = section.querySelector<HTMLElement>("[data-hero-cta]");
-  const scrimTop = section.querySelector<HTMLElement>(".hero-scrim-top");
-  const scrimBottom = section.querySelector<HTMLElement>(".hero-scrim-bottom");
-  const chapters = [...section.querySelectorAll<HTMLElement>("[data-chapter]")].map((element) => ({
-    element,
-    from: Number(element.dataset.from),
-    to: Number(element.dataset.to),
-    top: element.classList.contains("is-top"),
-    active: null as boolean | null,
-  }));
   if (!stage || !spacer || !slot) return () => undefined;
+  const copy = heroCopy(section);
 
   const nav = navigator as Navigator & { deviceMemory?: number };
   const lowMemory = nav.deviceMemory !== undefined && nav.deviceMemory <= 4;
@@ -199,7 +187,7 @@ function runFilm(
     maxFrames,
   );
 
-  const box = { top: 0, height: 0, stage: 1, filmEnd: 1, shift: 0 };
+  const box = { top: 0, height: 0, stage: 1, filmEnd: 1 };
   let canvas: HTMLCanvasElement | null = null;
   let context: CanvasRenderingContext2D | null = null;
   let canvasSize: Size = { width: 0, height: 0 };
@@ -224,7 +212,6 @@ function runFilm(
   let posterHidden = false;
   let pinActive = false;
   let gliding = false;
-  const written = { a: Number.NaN, cta: Number.NaN, top: Number.NaN, bottom: Number.NaN };
   const stats = { drawMs: [] as number[], decodeMs: [] as number[] };
   const settle = filmSettle({ count });
   const drawDue = drawGate();
@@ -240,7 +227,7 @@ function runFilm(
     const range = Math.max(box.height - box.stage, 1);
     const spacerHeight = spacer?.offsetHeight ?? 0;
     box.filmEnd = clamp((spacerHeight + underPanel * box.stage) / range, 0.05, 1);
-    box.shift = window.innerWidth * 0.08;
+    copy.measure();
   }
 
   function sizeOfCanvas(): Size {
@@ -382,47 +369,6 @@ function runFilm(
     }
   }
 
-  function writeOpacity(element: HTMLElement | null, key: "top" | "bottom", value: number) {
-    if (!element || value === written[key]) return;
-    written[key] = value;
-    element.style.opacity = String(value);
-  }
-
-  function choreograph(film: number) {
-    const fade = Math.round(clamp(film / headlineFade) * 1000) / 1000;
-    if (fade !== written.a) {
-      written.a = fade;
-      if (groupA) {
-        groupA.style.transform = `translate3d(${-box.shift * fade}px, 0, 0)`;
-        groupA.style.opacity = String(1 - fade);
-      }
-      if (groupB) {
-        groupB.style.transform = `translate3d(${box.shift * fade}px, 0, 0)`;
-        groupB.style.opacity = String(1 - fade);
-      }
-    }
-    const ctaOpacity = Math.round((1 - clamp(film / ctaFade)) * 1000) / 1000;
-    if (ctaOpacity !== written.cta && cta) {
-      written.cta = ctaOpacity;
-      cta.style.opacity = String(ctaOpacity);
-      cta.style.visibility = ctaOpacity < 0.02 ? "hidden" : "";
-    }
-    let topText = false;
-    let bottomText = false;
-    for (const chapter of chapters) {
-      const active = film >= chapter.from && film < chapter.to;
-      if (active) {
-        if (chapter.top) topText = true;
-        else bottomText = true;
-      }
-      if (active === chapter.active) continue;
-      chapter.active = active;
-      chapter.element.toggleAttribute("data-active", active);
-    }
-    writeOpacity(scrimTop, "top", topText ? 1 : 1 - fade);
-    writeOpacity(scrimBottom, "bottom", bottomText ? 1 : 1 - fade);
-  }
-
   function track(linear: number, dt: number) {
     if (Number.isNaN(lastLinear)) lastLinear = linear;
     const moved = linear - lastLinear;
@@ -460,7 +406,7 @@ function runFilm(
       pinActive = pinned;
       document.documentElement.toggleAttribute("data-pin-active", pinned);
     }
-    choreograph(film);
+    copy.update(film);
     const linear = frameAt(film);
     track(linear, dt);
     follow(goalFor(linear), dt);
@@ -599,15 +545,7 @@ function runFilm(
     frames.clear();
     canvas?.remove();
     poster?.removeAttribute("data-hidden");
-    scrimTop?.style.removeProperty("opacity");
-    scrimBottom?.style.removeProperty("opacity");
-    for (const chapter of chapters) chapter.element.removeAttribute("data-active");
-    for (const group of [groupA, groupB]) {
-      group?.style.removeProperty("transform");
-      group?.style.removeProperty("opacity");
-    }
-    cta?.style.removeProperty("opacity");
-    cta?.style.removeProperty("visibility");
+    copy.clear();
     document.documentElement.removeAttribute("data-pin-active");
   }
 

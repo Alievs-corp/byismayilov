@@ -1,0 +1,204 @@
+{
+  "ceiling": {
+    "color": "#f3efec"
+  },
+  "wall-beige": {
+    "map": "plaster-beige",
+    "meters": 3.2
+  },
+  "wall-grey": {
+    "map": "plaster-grey",
+    "meters": 3.2
+  },
+  "wall-pink": {
+    "map": "plaster-pink",
+    "meters": 3.0
+  },
+  "wall-white": {
+    "map": "plaster-white",
+    "meters": 2.6
+  },
+  "edge-pink": {
+    "color": "#e9cfc6"
+  },
+  "concrete": {
+    "map": "concrete",
+    "meters": 2.4
+  },
+  "white": {
+    "color": "#f3f1ef"
+  },
+  "arch-white": {
+    "map": "plaster-white",
+    "meters": 2.6
+  },
+  "panel-pink": {
+    "color": "#c67b73"
+  },
+  "marble-floor": {
+    "map": "marble-floor",
+    "meters": 2.4,
+    "floor": 0.3
+  },
+  "checker": {
+    "map": "checker",
+    "meters": 1.72,
+    "turn": 45,
+    "floor": 0.34
+  },
+  "marble-wall": {
+    "map": "marble-wall",
+    "meters": 1.9
+  },
+  "marble-dark": {
+    "map": "marble-dark",
+    "meters": 1.3,
+    "shine": 0.08
+  },
+  "rock": {
+    "map": "rock",
+    "meters": 1.1
+  },
+  "copper": {
+    "color": "#cc7f62",
+    "shine": 0.72,
+    "metal": 1,
+    "rough": 0.2,
+    "flat": true
+  },
+  "black": {
+    "color": "#141415"
+  },
+  "black-gloss": {
+    "color": "#0a0a0b",
+    "shine": 0.2,
+    "rough": 0.12
+  },
+  "leather": {
+    "color": "#1c1d20",
+    "shine": 0.035,
+    "rough": 0.5
+  },
+  "counter-top": {
+    "color": "#4d4543",
+    "shine": 0.08,
+    "rough": 0.3
+  },
+  "chrome": {
+    "color": "#b9bcc1",
+    "shine": 0.6,
+    "metal": 1,
+    "rough": 0.12
+  },
+  "brass": {
+    "color": "#a97b46",
+    "shine": 0.4,
+    "metal": 1,
+    "rough": 0.25
+  },
+  "bronze": {
+    "color": "#7b6152",
+    "shine": 0.2,
+    "metal": 1,
+    "rough": 0.35
+  },
+  "fabric-beige": {
+    "map": "fabric-beige",
+    "meters": 0.5
+  },
+  "fabric-red": {
+    "map": "fabric-red",
+    "meters": 0.45
+  },
+  "fabric-sand": {
+    "map": "fabric-sand",
+    "meters": 0.45
+  },
+  "wood-red": {
+    "color": "#6e2b2a",
+    "shine": 0.05,
+    "rough": 0.35
+  },
+  "basin": {
+    "color": "#4c1a16",
+    "shine": 0.12,
+    "rough": 0.2
+  },
+  "vinyl": {
+    "color": "#dcd5cc",
+    "shine": 0.03,
+    "rough": 0.4
+  },
+  "towel": {
+    "color": "#ece2dd"
+  },
+  "kraft": {
+    "color": "#a58d7b"
+  },
+  "label": {
+    "color": "#cdbbab"
+  },
+  "bottle": {
+    "color": "#f0ebe6"
+  },
+  "blush": {
+    "color": "#d9b7a5"
+  },
+  "leaf": {
+    "color": "#6c6a58",
+    "double": true
+  },
+  "stem": {
+    "color": "#5d4c40"
+  },
+  "ceramic": {
+    "color": "#cfccca"
+  },
+  "glass": {
+    "color": "#e6ecef",
+    "glass": 0.3
+  },
+  "window": {
+    "color": "#5d6e9c",
+    "light": 0.6
+  },
+  "frosted": {
+    "map": "frosted",
+    "light": 0.86,
+    "meters": 2.95
+  },
+  "mirror": {
+    "color": "#c9c7c6",
+    "mirror": true,
+    "metal": 1,
+    "rough": 0.02
+  },
+  "led": {
+    "color": "#ffffff",
+    "light": 2.6
+  },
+  "led-soft": {
+    "color": "#fff6ea",
+    "light": 2.2
+  },
+  "globe": {
+    "color": "#f7f8fa",
+    "light": 1.5
+  },
+  "sign-lit": {
+    "color": "#fff3e2",
+    "light": 1.15
+  },
+  "sign-white": {
+    "color": "#ffffff",
+    "light": 1.1
+  },
+  "neon": {
+    "color": "#ffd9fb",
+    "light": 1.2,
+    "tint": "#ff6be6"
+  },
+  "ink": {
+    "color": "#17130f"
+  }
+}

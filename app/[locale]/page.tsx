@@ -358,7 +358,7 @@ export default async function HomePage() {
   ]);
   const saveData = requestHeaders.get("save-data")?.toLowerCase() === "on";
   const booking = { label: dict.hero.book, href: localePath(locale, routes.booking()) };
-  const subjectItem = hero?.film ? null : (gallery.find((item) => item.image) ?? null);
+  const subjectItem = hero ? null : (gallery.find((item) => item.image) ?? null);
 
   return (
     <>
@@ -371,7 +371,7 @@ export default async function HomePage() {
           websiteJsonLd({ locale, siteUrl: env.NEXT_PUBLIC_SITE_URL, name: settings.legalName }),
         ]}
       />
-      {hero?.film ? (
+      {hero ? (
         <HeroFilm
           hero={{ ...hero, cta: hero.cta ?? booking }}
           staticOnly={saveData}
@@ -381,8 +381,8 @@ export default async function HomePage() {
       ) : (
         <HeroPlaceholder
           brand={dict.meta.siteName}
-          headline={hero?.headline || dict.hero.headline}
-          subline={hero?.subline ?? dict.hero.subline}
+          headline={dict.hero.headline}
+          subline={dict.hero.subline}
           primary={booking}
           secondary={{ label: dict.hero.services, href: localePath(locale, routes.services()) }}
           chips={[dict.hero.chipA, dict.hero.chipB].filter(Boolean)}
